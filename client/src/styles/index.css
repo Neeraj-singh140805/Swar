@@ -1,0 +1,356 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* SWAR Analog Music Studio Palette — Default Dark */
+  --swar-studio-black: #171614;
+  --swar-charcoal: #292723;
+  --swar-ivory: #F0EADF;
+  --swar-brass: #B18A50;
+  --swar-brass-hover: #C49D62;
+  --swar-burgundy: #713D48;
+  --swar-burgundy-hover: #864956;
+  --swar-muted-grey: #8C8981;
+
+  --swar-bg: #171614;
+  --swar-bg-2: #1E1C19;
+  --swar-surface: #292723;
+  --swar-surface-2: #32302B;
+  --swar-surface-3: #3D3A34;
+  --swar-bg-card: #292723;
+  --swar-bg-surface: #32302B;
+  --swar-border: rgba(240, 234, 223, 0.11);
+  --swar-border-hover: rgba(177, 138, 80, 0.45);
+  --swar-text: #F0EADF;
+  --swar-muted: #8C8981;
+  --swar-text-muted: #8C8981;
+  --swar-accent: #B18A50;
+  --swar-accent-hover: #C49D62;
+  --swar-violet: #713D48;
+  --swar-purple: #713D48;
+  --swar-marigold: #B18A50;
+  --swar-marigold-hover: #C49D62;
+  --swar-gold: #B18A50;
+  --swar-blue: #B18A50;
+  --swar-ice: #F0EADF;
+  --swar-success: #5F8D6B;
+  --swar-danger: #B35252;
+  --swar-record-label: #713D48;
+  --swar-header-bg: rgba(23, 22, 20, 0.94);
+  --swar-header-border: rgba(240, 234, 223, 0.10);
+  --swar-glow: rgba(177, 138, 80, 0.14);
+
+  /* Shorthand CSS Variable Aliases used across Dashboard & Subviews */
+  --bg: var(--swar-bg);
+  --bg-2: var(--swar-bg-2);
+  --surface: var(--swar-surface);
+  --surface-2: var(--swar-surface-2);
+  --surface-3: var(--swar-surface-3);
+  --text: var(--swar-text);
+  --muted: var(--swar-muted);
+  --border: var(--swar-border);
+  --accent: var(--swar-accent);
+  --accent-hover: var(--swar-accent-hover);
+  --blue: var(--swar-brass);
+}
+
+/* System Dark Mode Fallback */
+@media (prefers-color-scheme: dark) {
+  :root:not(.light):not([class*="light"]) {
+    --swar-bg: #171614;
+    --swar-bg-2: #1E1C19;
+    --swar-surface: #292723;
+    --swar-surface-2: #32302B;
+    --swar-surface-3: #3D3A34;
+    --swar-bg-card: #292723;
+    --swar-bg-surface: #32302B;
+    --swar-border: rgba(240, 234, 223, 0.11);
+    --swar-border-hover: rgba(177, 138, 80, 0.45);
+    --swar-text: #F0EADF;
+    --swar-muted: #8C8981;
+    --swar-text-muted: #8C8981;
+    --swar-accent: #B18A50;
+    --swar-accent-hover: #C49D62;
+    --swar-brass: #B18A50;
+    --swar-brass-hover: #C49D62;
+    --swar-burgundy: #713D48;
+    --swar-burgundy-hover: #864956;
+    --swar-ivory: #F0EADF;
+    --swar-charcoal: #292723;
+    --swar-violet: #713D48;
+    --swar-purple: #713D48;
+    --swar-marigold: #B18A50;
+    --swar-marigold-hover: #C49D62;
+    --swar-gold: #B18A50;
+    --swar-blue: #B18A50;
+    --swar-ice: #F0EADF;
+    --swar-record-label: #713D48;
+    --swar-header-bg: rgba(23, 22, 20, 0.94);
+    --swar-header-border: rgba(240, 234, 223, 0.10);
+  }
+}
+
+/* Explicit Manual Dark Theme (.dark class on <html> or <body>) */
+.dark, html.dark, body.dark {
+  --swar-bg: #171614 !important;
+  --swar-bg-2: #1E1C19 !important;
+  --swar-surface: #292723 !important;
+  --swar-surface-2: #32302B !important;
+  --swar-surface-3: #3D3A34 !important;
+  --swar-bg-card: #292723 !important;
+  --swar-bg-surface: #32302B !important;
+  --swar-border: rgba(240, 234, 223, 0.11) !important;
+  --swar-border-hover: rgba(177, 138, 80, 0.45) !important;
+  --swar-text: #F0EADF !important;
+  --swar-muted: #8C8981 !important;
+  --swar-text-muted: #8C8981 !important;
+  --swar-accent: #B18A50 !important;
+  --swar-accent-hover: #C49D62 !important;
+  --swar-brass: #B18A50 !important;
+  --swar-brass-hover: #C49D62 !important;
+  --swar-burgundy: #713D48 !important;
+  --swar-burgundy-hover: #864956 !important;
+  --swar-ivory: #F0EADF !important;
+  --swar-charcoal: #292723 !important;
+  --swar-violet: #713D48 !important;
+  --swar-purple: #713D48 !important;
+  --swar-marigold: #B18A50 !important;
+  --swar-marigold-hover: #C49D62 !important;
+  --swar-gold: #B18A50 !important;
+  --swar-blue: #B18A50 !important;
+  --swar-ice: #F0EADF !important;
+  --swar-success: #5F8D6B !important;
+  --swar-danger: #B35252 !important;
+  --swar-record-label: #713D48 !important;
+  --swar-header-bg: rgba(23, 22, 20, 0.94) !important;
+  --swar-header-border: rgba(240, 234, 223, 0.10) !important;
+  --swar-glow: rgba(177, 138, 80, 0.14) !important;
+  --bg: #171614;
+  --bg-2: #1E1C19;
+  --surface: #292723;
+  --surface-2: #32302B;
+  --surface-3: #3D3A34;
+  --text: #F0EADF;
+  --muted: #8C8981;
+  --border: rgba(240, 234, 223, 0.11);
+  --accent: #B18A50;
+  --accent-hover: #C49D62;
+  --blue: #B18A50;
+}
+
+/* Explicit Manual Light Theme (.light class on <html> or <body>) — Warm Editorial Ivory */
+.light, html.light, body.light {
+  --swar-bg: #F0EADF !important;
+  --swar-bg-2: #E6DFD1 !important;
+  --swar-surface: #F7F3EB !important;
+  --swar-surface-2: #EBE3D5 !important;
+  --swar-surface-3: #DDD4C3 !important;
+  --swar-bg-card: #F7F3EB !important;
+  --swar-bg-surface: #EBE3D5 !important;
+  --swar-border: rgba(23, 22, 20, 0.13) !important;
+  --swar-border-hover: rgba(113, 61, 72, 0.4) !important;
+  --swar-text: #171614 !important;
+  --swar-muted: #66635B !important;
+  --swar-text-muted: #66635B !important;
+  --swar-accent: #9A743B !important;
+  --swar-accent-hover: #B18A50 !important;
+  --swar-brass: #9A743B !important;
+  --swar-brass-hover: #B18A50 !important;
+  --swar-burgundy: #713D48 !important;
+  --swar-burgundy-hover: #5E313B !important;
+  --swar-ivory: #171614 !important;
+  --swar-charcoal: #292723 !important;
+  --swar-violet: #713D48 !important;
+  --swar-purple: #713D48 !important;
+  --swar-marigold: #9A743B !important;
+  --swar-marigold-hover: #B18A50 !important;
+  --swar-gold: #9A743B !important;
+  --swar-blue: #9A743B !important;
+  --swar-ice: #171614 !important;
+  --swar-success: #3E6B4B !important;
+  --swar-danger: #9B3A3A !important;
+  --swar-record-label: #713D48 !important;
+  --swar-header-bg: rgba(240, 234, 223, 0.94) !important;
+  --swar-header-border: rgba(23, 22, 20, 0.12) !important;
+  --swar-glow: rgba(177, 138, 80, 0.12) !important;
+  --bg: #F0EADF;
+  --bg-2: #E6DFD1;
+  --surface: #F7F3EB;
+  --surface-2: #EBE3D5;
+  --surface-3: #DDD4C3;
+  --text: #171614;
+  --muted: #66635B;
+  --border: rgba(23, 22, 20, 0.13);
+  --accent: #9A743B;
+  --accent-hover: #B18A50;
+  --blue: #9A743B;
+}
+
+@layer base {
+  html, body {
+    min-height: 100vh;
+    background-color: var(--swar-bg);
+    color: var(--swar-text);
+    font-family: 'Instrument Sans', system-ui, -apple-system, sans-serif;
+    letter-spacing: -0.005em;
+  }
+
+  /* Universal smooth 200ms theme transitions on interactive states */
+  *, *::before, *::after {
+    transition-property: background-color, color, border-color, fill, stroke;
+    transition-duration: 200ms;
+    transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .accent-transition {
+    transition-duration: 300ms;
+  }
+
+  ::selection {
+    background-color: #713D48;
+    color: #F0EADF;
+  }
+
+  /* Accessible Visible Focus Outlines in Antique Brass */
+  :focus-visible {
+    outline: 2px solid var(--swar-brass) !important;
+    outline-offset: 2px;
+  }
+}
+
+/* Devanagari Typography */
+.font-devanagari {
+  font-family: 'Tiro Devanagari Hindi', 'Georgia', serif;
+}
+
+/* Editorial Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--swar-bg);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(140, 137, 129, 0.35);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--swar-brass);
+}
+
+/* Analog Studio Button & Surface Utilities */
+.btn-primary {
+  background-color: #F0EADF;
+  color: #171614;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(240, 234, 223, 0.25);
+  transition: background-color 180ms ease, transform 180ms ease, border-color 180ms ease;
+}
+.light .btn-primary {
+  background-color: #171614;
+  color: #F0EADF;
+  border-color: #171614;
+}
+.btn-primary:hover {
+  background-color: #E2DACB;
+  transform: translateY(-1px);
+}
+.light .btn-primary:hover {
+  background-color: #292723;
+}
+.btn-primary:active {
+  transform: scale(0.98);
+}
+
+.btn-secondary {
+  border: 1px solid var(--swar-border);
+  color: var(--swar-text);
+  background-color: var(--swar-surface);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+.btn-secondary:hover {
+  background-color: var(--swar-surface-2);
+  border-color: var(--swar-brass);
+}
+
+.btn-burgundy {
+  background-color: #713D48;
+  color: #F0EADF;
+  border: 1px solid rgba(240, 234, 223, 0.14);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 180ms ease;
+}
+.btn-burgundy:hover {
+  background-color: #864956;
+}
+
+.card-swar {
+  background-color: var(--swar-surface);
+  border: 1px solid var(--swar-border);
+}
+
+/* Matte Studio Console Surface (restrained material depth, zero heavy blur) */
+.glass-panel {
+  background-color: var(--swar-surface);
+  border: 1px solid var(--swar-border);
+  box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.45);
+}
+
+.glass-panel-hover {
+  transition: border-color 200ms ease, background-color 200ms ease, transform 200ms ease;
+}
+.glass-panel-hover:hover {
+  background-color: var(--swar-surface-2);
+  border-color: rgba(177, 138, 80, 0.45);
+}
+
+.badge-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border: 1px solid var(--swar-border);
+  background-color: var(--swar-surface);
+}
+
+/* Soundwave animations with staggered delays */
+.wave-bar {
+  animation: soundwave 1.1s ease-in-out infinite alternate;
+}
+.wave-bar:nth-child(2) { animation-delay: 0.15s; }
+.wave-bar:nth-child(3) { animation-delay: 0.35s; }
+.wave-bar:nth-child(4) { animation-delay: 0.2s; }
+.wave-bar:nth-child(5) { animation-delay: 0.45s; }
+.wave-bar:nth-child(6) { animation-delay: 0.1s; }
+.wave-bar:nth-child(7) { animation-delay: 0.3s; }
+.wave-bar:nth-child(8) { animation-delay: 0.5s; }
+
+@keyframes soundwave {
+  0% { height: 15%; }
+  50% { height: 70%; }
+  100% { height: 100%; }
+}
+
+/* Accessible Reduced Motion Support */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

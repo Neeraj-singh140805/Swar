@@ -1,0 +1,573 @@
+// Prisma Schema for SWAR - Music Networking & Collaboration Platform
+// Configured for PostgreSQL with pgvector support
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  USER
+  ADMIN
+  OWNER
+}
+
+enum AvailabilityStatus {
+  AVAILABLE
+  OPEN_TO_COLLAB
+  CURRENTLY_BUSY
+}
+
+enum ExperienceLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+  PROFESSIONAL
+  MASTER
+}
+
+enum CollabRequestStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  CANCELLED
+}
+
+enum ProjectStatus {
+  PLANNING
+  IN_PROGRESS
+  MIXING
+  REVIEW
+  COMPLETED
+  ARCHIVED
+}
+
+enum PortfolioType {
+  AUDIO
+  VIDEO
+  LYRICS
+}
+
+enum SetuMessageRole {
+  USER
+  ASSISTANT
+  SYSTEM
+}
+
+enum SetuActionStatus {
+  PENDING
+  CONFIRMED
+  REJECTED
+  EXPIRED
+}
+
+enum SetuActionType {
+  SEND_COLLABORATION_REQUEST
+}
+
+model User {
+  id           String      @id @default(uuid())
+  email        String      @unique
+  passwordHash String
+  fullName     String
+  username     String      @unique
+  role         UserRole    @default(USER)
+  country      String      @default("India")
+  city         String      @default("Mumbai")
+  avatarUrl    String?
+  isDemoAccount Boolean     @default(false)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  profile      MusicianProfile?
+
+  // Relations
+  sentCollabRequests     CollaborationRequest[]  @relation("SentRequests")
+  receivedCollabRequests CollaborationRequest[]  @relation("ReceivedRequests")
+  projectMemberships     ProjectMember[]
+  ownedProjects          CollaborationProject[]  @relation("ProjectOwner")
+  sentMessages           Message[]               @relation("SentMessages")
+  conversations          ConversationMember[]
+  contestSubmissions     ContestSubmission[]
+  contestVotes           ContestVote[]
+  contestScoresGiven     ContestScore[]          @relation("JudgeScores")
+  posts                  Post[]
+  comments               Comment[]
+  likes                  Like[]
+  reportsFiled           Report[]                @relation("Reporter")
+  userAchievements       UserAchievement[]
+
+  // Follows
+  followers Follow[] @relation("Following")
+  following Follow[] @relation("Follower")
+
+  // Favourites
+  favourites FavouritedMusician[] @relation("FavouritedBy")
+  favouritedBy FavouritedMusician[] @relation("TargetMusician")
+
+  // SETU AI Assistant Relations
+  setuConversations  SetuConversation[]
+  setuPendingActions SetuPendingAction[]
+}
+
+model MusicianProfile {
+  id                 String             @id @default(uuid())
+  userId             String             @unique
+  user               User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tagline            String?
+  bio                String
+  primaryProfession  String
+  experienceLevel    ExperienceLevel    @default(INTERMEDIATE)
+  yearsOfExperience  Int                @default(3)
+  availability       AvailabilityStatus @default(OPEN_TO_COLLAB)
+  remoteAvailable    Boolean            @default(true)
+  isDemoAccount      Boolean            @default(false)
+  coverUrl           String?
+  socialSpotify      String?
+  socialYoutube      String?
+  socialInstagram    String?
+  socialSoundcloud   String?
+  seekingProfessions String[]           @default([])
+  preferredDAW       String?
+  workingStyle       String?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  professions        ProfileProfession[]
+  genres             ProfileGenre[]
+  skills             ProfileSkill[]
+  languages          ProfileLanguage[]
+  portfolioItems     PortfolioItem[]
+
+  @@index([primaryProfession])
+  @@index([availability])
+}
+
+model Profession {
+  id       String              @id @default(uuid())
+  name     String              @unique
+  slug     String              @unique
+  profiles ProfileProfession[]
+}
+
+model ProfileProfession {
+  profileId    String
+  professionId String
+  profile      MusicianProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  profession   Profession      @relation(fields: [professionId], references: [id], onDelete: Cascade)
+
+  @@id([profileId, professionId])
+}
+
+model Genre {
+  id       String         @id @default(uuid())
+  name     String         @unique
+  slug     String         @unique
+  profiles ProfileGenre[]
+}
+
+model ProfileGenre {
+  profileId String
+  genreId   String
+  profile   MusicianProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  genre     Genre           @relation(fields: [genreId], references: [id], onDelete: Cascade)
+
+  @@id([profileId, genreId])
+}
+
+model Skill {
+  id       String         @id @default(uuid())
+  name     String         @unique
+  profiles ProfileSkill[]
+}
+
+model ProfileSkill {
+  profileId String
+  skillId   String
+  profile   MusicianProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  skill     Skill           @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@id([profileId, skillId])
+}
+
+model Language {
+  id       String            @id @default(uuid())
+  name     String            @unique
+  profiles ProfileLanguage[]
+}
+
+model ProfileLanguage {
+  profileId  String
+  languageId String
+  profile    MusicianProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  language   Language        @relation(fields: [languageId], references: [id], onDelete: Cascade)
+
+  @@id([profileId, languageId])
+}
+
+model PortfolioItem {
+  id          String          @id @default(uuid())
+  profileId   String
+  profile     MusicianProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  title       String
+  type        PortfolioType
+  url         String
+  duration    String?
+  genre       String?
+  description String?
+  playsCount  Int             @default(0)
+  featured    Boolean         @default(false)
+  createdAt   DateTime        @default(now())
+
+  @@index([profileId])
+}
+
+model Follow {
+  followerId  String
+  followingId String
+  follower    User     @relation("Follower", fields: [followerId], references: [id], onDelete: Cascade)
+  following   User     @relation("Following", fields: [followingId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+
+  @@id([followerId, followingId])
+}
+
+model FavouritedMusician {
+  userId     String
+  musicianId String
+  user       User     @relation("FavouritedBy", fields: [userId], references: [id], onDelete: Cascade)
+  musician   User     @relation("TargetMusician", fields: [musicianId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@id([userId, musicianId])
+}
+
+model CollaborationRequest {
+  id               String              @id @default(uuid())
+  senderId         String
+  recipientId      String
+  sender           User                @relation("SentRequests", fields: [senderId], references: [id], onDelete: Cascade)
+  recipient        User                @relation("ReceivedRequests", fields: [recipientId], references: [id], onDelete: Cascade)
+  projectTitle     String
+  projectConcept   String
+  targetGenre      String
+  roleRequested    String
+  collaborationType String             @default("REMOTE") // REMOTE, IN_STUDIO, HYBRID
+  referenceLink    String?
+  timeline         String?
+  status           CollabRequestStatus @default(PENDING)
+  responseMessage  String?
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+
+  @@index([senderId])
+  @@index([recipientId])
+  @@index([status])
+}
+
+model CollaborationProject {
+  id          String         @id @default(uuid())
+  ownerId     String
+  owner       User           @relation("ProjectOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  title       String
+  description String
+  genre       String
+  status      ProjectStatus  @default(PLANNING)
+  startDate   DateTime       @default(now())
+  dueDate     DateTime?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  members     ProjectMember[]
+  tasks       ProjectTask[]
+  milestones  ProjectMilestone[]
+  files       ProjectFile[]
+}
+
+model ProjectMember {
+  id        String               @id @default(uuid())
+  projectId String
+  userId    String
+  project   CollaborationProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user      User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role      String               // e.g. "Vocalist", "Producer"
+  joinedAt  DateTime             @default(now())
+
+  @@unique([projectId, userId])
+}
+
+model ProjectTask {
+  id          String               @id @default(uuid())
+  projectId   String
+  project     CollaborationProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title       String
+  description String?
+  isCompleted Boolean              @default(false)
+  assignedTo  String?
+  dueDate     DateTime?
+  createdAt   DateTime             @default(now())
+}
+
+model ProjectMilestone {
+  id          String               @id @default(uuid())
+  projectId   String
+  project     CollaborationProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title       String
+  targetDate  DateTime?
+  isCompleted Boolean              @default(false)
+  order       Int                  @default(0)
+}
+
+model ProjectFile {
+  id        String               @id @default(uuid())
+  projectId String
+  project   CollaborationProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  name      String
+  url       String
+  fileType  String
+  fileSize  Int                  @default(0)
+  uploadedAt DateTime            @default(now())
+}
+
+model Conversation {
+  id        String               @id @default(uuid())
+  isGroup   Boolean              @default(false)
+  title     String?
+  createdAt DateTime             @default(now())
+  updatedAt DateTime             @updatedAt
+
+  members   ConversationMember[]
+  messages  Message[]
+}
+
+model ConversationMember {
+  id             String       @id @default(uuid())
+  conversationId String
+  userId         String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lastReadAt     DateTime     @default(now())
+
+  @@unique([conversationId, userId])
+}
+
+model Message {
+  id             String       @id @default(uuid())
+  conversationId String
+  senderId       String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender         User         @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
+  content        String
+  attachments    String[]     @default([])
+  createdAt      DateTime     @default(now())
+
+  @@index([conversationId])
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  title     String
+  message   String
+  type      String   // COLLAB_REQUEST, MESSAGE, CONTEST, FOLLOW, ACHIEVEMENT
+  read      Boolean  @default(false)
+  link      String?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Contest {
+  id             String              @id @default(uuid())
+  title          String
+  slug           String              @unique
+  description    String
+  category       String              // Best Vocal, Original Lyrics, Guitar Solo, Beat Making
+  rules          String
+  judgingCriteria String
+  prizePool      String
+  maxSubmissions Int                 @default(1)
+  startDate      DateTime
+  endDate        DateTime
+  status         String              @default("UPCOMING") // UPCOMING, ACTIVE, JUDGING, COMPLETED
+  createdAt      DateTime            @default(now())
+
+  submissions    ContestSubmission[]
+}
+
+model ContestSubmission {
+  id          String         @id @default(uuid())
+  contestId   String
+  userId      String
+  contest     Contest        @relation(fields: [contestId], references: [id], onDelete: Cascade)
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title       String
+  description String?
+  mediaUrl    String
+  mediaType   String         @default("AUDIO")
+  publicVotes Int            @default(0)
+  finalScore  Float?
+  rank        Int?
+  createdAt   DateTime       @default(now())
+
+  scores      ContestScore[]
+  votes       ContestVote[]
+
+  @@unique([contestId, userId])
+}
+
+model ContestScore {
+  id           String            @id @default(uuid())
+  submissionId String
+  judgeId      String
+  submission   ContestSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  judge        User              @relation("JudgeScores", fields: [judgeId], references: [id], onDelete: Cascade)
+  score        Float
+  feedback     String?
+  createdAt    DateTime          @default(now())
+
+  @@unique([submissionId, judgeId])
+}
+
+model ContestVote {
+  id           String            @id @default(uuid())
+  submissionId String
+  userId       String
+  submission   ContestSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt    DateTime          @default(now())
+
+  @@unique([submissionId, userId])
+}
+
+model Post {
+  id        String    @id @default(uuid())
+  authorId  String
+  author    User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  content   String
+  mediaUrl  String?
+  mediaType String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  comments  Comment[]
+  likes     Like[]
+}
+
+model Comment {
+  id        String   @id @default(uuid())
+  postId    String
+  authorId  String
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  content   String
+  createdAt DateTime @default(now())
+}
+
+model Like {
+  id        String   @id @default(uuid())
+  postId    String
+  userId    String
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([postId, userId])
+}
+
+model Report {
+  id         String   @id @default(uuid())
+  reporterId String
+  targetType String   // USER, POST, SUBMISSION
+  targetId   String
+  reason     String
+  status     String   @default("PENDING") // PENDING, REVIEWED, DISMISSED, ACTIONED
+  createdAt  DateTime @default(now())
+
+  reporter   User     @relation("Reporter", fields: [reporterId], references: [id], onDelete: Cascade)
+}
+
+model Achievement {
+  id          String            @id @default(uuid())
+  code        String            @unique
+  title       String
+  description String
+  badgeIcon   String
+  xpReward    Int               @default(100)
+  users       UserAchievement[]
+}
+
+model UserAchievement {
+  id            String      @id @default(uuid())
+  userId        String
+  achievementId String
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  achievement   Achievement @relation(fields: [achievementId], references: [id], onDelete: Cascade)
+  unlockedAt    DateTime    @default(now())
+
+  @@unique([userId, achievementId])
+}
+
+model Announcement {
+  id        String   @id @default(uuid())
+  title     String
+  content   String
+  category  String   @default("FEATURE") // FEATURE, CONTEST, MAINTENANCE
+  pinned    Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+// ==========================================
+// SETU AI Collaboration Assistant Models
+// ==========================================
+
+model SetuConversation {
+  id             String              @id @default(uuid())
+  userId         String
+  user           User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title          String              @default("New Collaboration Session")
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+
+  messages       SetuMessage[]
+  pendingActions SetuPendingAction[]
+
+  @@index([userId])
+}
+
+model SetuMessage {
+  id              String            @id @default(uuid())
+  conversationId  String
+  conversation    SetuConversation  @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  role            SetuMessageRole
+  content         String            @db.Text
+  toolCalls       Json?
+  attachments     Json?
+  tokenCount      Int?
+  createdAt       DateTime          @default(now())
+
+  @@index([conversationId])
+}
+
+model SetuPendingAction {
+  id              String            @id @default(uuid())
+  conversationId  String
+  conversation    SetuConversation  @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  userId          String
+  user            User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  actionType      SetuActionType
+  payload         Json
+  idempotencyKey  String            @unique
+  status          SetuActionStatus  @default(PENDING)
+  confirmedAt     DateTime?
+  createdAt       DateTime          @default(now())
+  expiresAt       DateTime
+
+  @@index([userId])
+  @@index([conversationId])
+}
+

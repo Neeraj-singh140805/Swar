@@ -1,0 +1,1609 @@
+{
+  "users": [
+    {
+      "id": "user-aarav",
+      "email": "aarav@swar.music",
+      "fullName": "Aarav Sharma",
+      "username": "aarav_vocalist",
+      "role": "USER",
+      "country": "India",
+      "city": "New Delhi",
+      "avatarUrl": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80",
+      "isDemoAccount": true,
+      "isVerified": true,
+      "createdAt": "2024-01-15T00:00:00.000Z"
+    },
+    {
+      "id": "user-maya",
+      "email": "maya@swar.music",
+      "fullName": "Maya Chen",
+      "username": "mayachen_producer",
+      "role": "USER",
+      "country": "Singapore",
+      "city": "Singapore",
+      "avatarUrl": "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=600&q=80",
+      "isDemoAccount": true,
+      "isVerified": true,
+      "createdAt": "2024-01-20T00:00:00.000Z"
+    },
+    {
+      "id": "user-kabir",
+      "email": "kabir@swar.music",
+      "fullName": "Kabir Sen",
+      "username": "kabir_lyrics",
+      "role": "USER",
+      "country": "India",
+      "city": "Lucknow",
+      "avatarUrl": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80",
+      "isDemoAccount": true,
+      "isVerified": false,
+      "createdAt": "2024-02-01T00:00:00.000Z"
+    },
+    {
+      "id": "user-elena",
+      "email": "elena@swar.music",
+      "fullName": "Elena Rostova",
+      "username": "elena_strings",
+      "role": "USER",
+      "country": "Germany",
+      "city": "Berlin",
+      "avatarUrl": "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=600&q=80",
+      "isDemoAccount": true,
+      "isVerified": true,
+      "createdAt": "2024-02-10T00:00:00.000Z"
+    },
+    {
+      "id": "user-rohan",
+      "email": "rohan@swar.music",
+      "fullName": "Rohan Kulkarni",
+      "username": "rohan_guitar",
+      "role": "USER",
+      "country": "India",
+      "city": "Pune",
+      "avatarUrl": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=600&q=80",
+      "isDemoAccount": true,
+      "isVerified": false,
+      "createdAt": "2024-02-14T00:00:00.000Z"
+    },
+    {
+      "id": "user-priya",
+      "email": "priya@swar.music",
+      "fullName": "Priya Sundaram",
+      "username": "priya_carnatic",
+      "role": "USER",
+      "country": "India",
+      "city": "Chennai",
+      "avatarUrl": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=600&q=80",
+      "isDemoAccount": true,
+      "isVerified": true,
+      "createdAt": "2024-02-18T00:00:00.000Z"
+    },
+    {
+      "id": "user-devon",
+      "email": "devon@swar.music",
+      "fullName": "Devon Carter",
+      "username": "devon_beats",
+      "role": "USER",
+      "country": "United States",
+      "city": "Atlanta",
+      "avatarUrl": "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=600&q=80",
+      "isDemoAccount": true,
+      "isVerified": false,
+      "createdAt": "2024-02-25T00:00:00.000Z"
+    },
+    {
+      "id": "user-ananya",
+      "email": "ananya@swar.music",
+      "fullName": "Ananya Roy",
+      "username": "ananya_composer",
+      "role": "USER",
+      "country": "India",
+      "city": "Kolkata",
+      "avatarUrl": "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=600&q=80",
+      "isDemoAccount": true,
+      "isVerified": true,
+      "createdAt": "2024-03-01T00:00:00.000Z"
+    },
+    {
+      "id": "user-zayn",
+      "email": "zayn@swar.music",
+      "fullName": "Zayn Farooqi",
+      "username": "zayn_drummer",
+      "role": "USER",
+      "country": "India",
+      "city": "Mumbai",
+      "avatarUrl": "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=600&q=80",
+      "isDemoAccount": true,
+      "isVerified": false,
+      "createdAt": "2024-03-05T00:00:00.000Z"
+    },
+    {
+      "id": "user-sophie",
+      "email": "sophie@swar.music",
+      "fullName": "Sophie Laurent",
+      "username": "sophie_audio",
+      "role": "USER",
+      "country": "France",
+      "city": "Paris",
+      "avatarUrl": "https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?auto=format&fit=crop&w=600&q=80",
+      "isDemoAccount": true,
+      "isVerified": true,
+      "createdAt": "2024-03-10T00:00:00.000Z"
+    },
+    {
+      "id": "user-tarun",
+      "email": "tarun@swar.music",
+      "fullName": "Tarun Mehta",
+      "username": "tarun_bass",
+      "role": "USER",
+      "country": "India",
+      "city": "Bengaluru",
+      "avatarUrl": "https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?auto=format&fit=crop&w=600&q=80",
+      "isDemoAccount": true,
+      "isVerified": false,
+      "createdAt": "2024-03-12T00:00:00.000Z"
+    },
+    {
+      "id": "user-fatima",
+      "email": "fatima@swar.music",
+      "fullName": "Fatima Al-Mansoor",
+      "username": "fatima_writer",
+      "role": "USER",
+      "country": "UAE",
+      "city": "Dubai",
+      "avatarUrl": "https://images.unsplash.com/photo-1567532939604-b6b5b0db2604?auto=format&fit=crop&w=600&q=80",
+      "isDemoAccount": true,
+      "isVerified": false,
+      "createdAt": "2024-03-15T00:00:00.000Z"
+    }
+  ],
+  "profiles": [
+    {
+      "id": "profile-aarav",
+      "userId": "user-aarav",
+      "fullName": "Aarav Sharma",
+      "username": "aarav_vocalist",
+      "avatarUrl": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80",
+      "coverUrl": "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=1200&q=80",
+      "tagline": "Bridging Hindustani classical ragas with contemporary ambient indie.",
+      "bio": "Trained under Kirana Gharana for 14 years. I blend deep meditative Sufi vocals and microtonal nuances with modern ambient arrangements. Looking to collaborate with sensitive acoustic guitarists, producers, and lyricists who appreciate poetic depth.",
+      "primaryProfession": "Singer & Vocalist",
+      "professions": [
+        "Singer & Vocalist",
+        "Composer",
+        "Songwriter"
+      ],
+      "genres": [
+        "Hindustani",
+        "Sufi",
+        "Indie",
+        "Folk",
+        "Ambient"
+      ],
+      "skills": [
+        "Classical Alaap",
+        "Microtonal Pitch",
+        "Harmonium",
+        "Vocal Improvisation",
+        "Logic Pro"
+      ],
+      "experienceLevel": "MASTER",
+      "yearsOfExperience": 14,
+      "country": "India",
+      "city": "New Delhi",
+      "languages": [
+        "Hindi",
+        "Urdu",
+        "English",
+        "Punjabi"
+      ],
+      "availability": "AVAILABLE",
+      "remoteAvailable": true,
+      "isDemoAccount": true,
+      "isVerified": true,
+      "socialLinks": {
+        "spotify": "https://spotify.com/artist/aarav",
+        "youtube": "https://youtube.com/@aaravmusic",
+        "instagram": "https://instagram.com/aarav_vocals"
+      },
+      "portfolio": [
+        {
+          "id": "port-aarav-1",
+          "title": "Raag Yaman in Midnight Echoes",
+          "type": "AUDIO",
+          "url": "/audio/demo-aarav-yaman.mp3",
+          "duration": "03:42",
+          "genre": "Hindustani / Ambient",
+          "description": "Vocal improvisation in Raag Yaman with subtle drone and reverberant cello textures.",
+          "audioKey": "acoustic_vocal_raag",
+          "playsCount": 1420,
+          "featured": true
+        },
+        {
+          "id": "port-aarav-2",
+          "title": "Khusrau Ka Rang (Sufi Sketch)",
+          "type": "AUDIO",
+          "url": "/audio/demo-aarav-khusrau.mp3",
+          "duration": "04:15",
+          "genre": "Sufi",
+          "description": "Acoustic vocal demo over simple drone. Seeking percussion and live strings.",
+          "audioKey": "sufi_meditative",
+          "playsCount": 980
+        },
+        {
+          "id": "port-aarav-3",
+          "title": "Live Studio Session - Baithak in Delhi",
+          "type": "VIDEO",
+          "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+          "duration": "06:20",
+          "genre": "Classical",
+          "description": "Intimate acoustic baithak session recorded at India Habitat Centre.",
+          "playsCount": 2310
+        }
+      ],
+      "endorsements": [
+        {
+          "id": "end-1",
+          "endorserName": "Maya Chen",
+          "endorserUsername": "mayachen_producer",
+          "endorserAvatar": "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=600&q=80",
+          "endorserProfession": "Music Producer",
+          "quote": "Aarav's vocal control is transcendent. His vocal stems dropped straight into our electronic arrangement with zero pitch correction needed.",
+          "projectTitle": "Dusk Over Ganges EP"
+        }
+      ],
+      "achievements": [
+        "Kirana Gharana Gold Medallion",
+        "Top Vocalist of the Month",
+        "10+ Global Collaborations"
+      ],
+      "completedCollaborationsCount": 12,
+      "followersCount": 842,
+      "followingCount": 65,
+      "collaborationPreferences": {
+        "seekingProfessions": [
+          "Acoustic Guitarist",
+          "Lyricist",
+          "Music Producer"
+        ],
+        "preferredDAW": "Logic Pro X",
+        "workingStyle": "Open to structured stems exchange, weekly review sessions, and collaborative songwriting.",
+        "compensationPreference": "Open to indie passion projects & 50/50 master splits"
+      },
+      "updatedAt": "2026-11-17T18:57:32.137Z",
+      "compensationPreference": "Open to indie passion projects & 50/50 master splits",
+      "musicalInfluences": [
+        "Ustad Amir Khan",
+        "Nusrat Fateh Ali Khan",
+        "A.R. Rahman",
+        "Jon Hopkins",
+        "Begum Akhtar"
+      ],
+      "equipmentList": [
+        "Neumann U87 Ai",
+        "Universal Audio Apollo x4",
+        "Genelec 8040B Monitors",
+        "Logic Pro X"
+      ]
+    },
+    {
+      "id": "profile-maya",
+      "userId": "user-maya",
+      "fullName": "Maya Chen",
+      "username": "mayachen_producer",
+      "avatarUrl": "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=600&q=80",
+      "coverUrl": "https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=1200&q=80",
+      "tagline": "Crafting lush analog synths, organic percussion and cinematic electronic soundscapes.",
+      "bio": "Electronic music producer and sound architect based in Singapore. I build sonic worlds combining tape-saturated vintage synthesizers (Prophet-6, Moog Grandmother) with organic percussion and vocal chops. Always seeking expressive singers and lyricists.",
+      "primaryProfession": "Music Producer",
+      "professions": [
+        "Music Producer",
+        "Beat Maker",
+        "Mixing Engineer"
+      ],
+      "genres": [
+        "Electronic",
+        "Indie",
+        "Synthwave",
+        "Ambient",
+        "R&B"
+      ],
+      "skills": [
+        "Ableton Live Suite",
+        "Modular Synthesis",
+        "Vocal Processing",
+        "Mix Engineering",
+        "Sound Design"
+      ],
+      "experienceLevel": "PROFESSIONAL",
+      "yearsOfExperience": 8,
+      "country": "Singapore",
+      "city": "Singapore",
+      "languages": [
+        "English",
+        "Mandarin"
+      ],
+      "availability": "AVAILABLE",
+      "remoteAvailable": true,
+      "isDemoAccount": true,
+      "isVerified": true,
+      "socialLinks": {
+        "spotify": "https://spotify.com/artist/mayachen",
+        "soundcloud": "https://soundcloud.com/mayachen-sound",
+        "instagram": "https://instagram.com/mayachen_studio"
+      },
+      "portfolio": [
+        {
+          "id": "port-maya-1",
+          "title": "Neon Monsoon (Instrumental Bed)",
+          "type": "AUDIO",
+          "url": "/audio/demo-maya-monsoon.mp3",
+          "duration": "03:18",
+          "genre": "Indie Electronic",
+          "description": "Lush synthwave with layered Prophet chords and 808 percussion. Needs an English or Hindi topline vocalist.",
+          "audioKey": "synth_electronic_groove",
+          "playsCount": 2850,
+          "featured": true
+        },
+        {
+          "id": "port-maya-2",
+          "title": "Velvet Horizon (Chillwave)",
+          "type": "AUDIO",
+          "url": "/audio/demo-maya-velvet.mp3",
+          "duration": "02:54",
+          "genre": "Chillout",
+          "description": "Downtempo tape loops with Fender Rhodes textures.",
+          "audioKey": "ambient_rhodes_chill",
+          "playsCount": 1640
+        },
+        {
+          "id": "port-maya-3",
+          "title": "Sub-Zero Prophet Bass & Pad Pack",
+          "type": "PRODUCTION",
+          "url": "/stems/maya-prophet-pack.zip",
+          "duration": "Stems (48kHz)",
+          "genre": "Synthwave / Ambient",
+          "description": "Prophet-6 analog stems, multi-tracked arps, sidechain bus stems, and MIDI chord sheets ready for vocalists.",
+          "productionBpm": 118,
+          "productionKey": "D Minor",
+          "stemsIncluded": true,
+          "playsCount": 1890
+        }
+      ],
+      "endorsements": [
+        {
+          "id": "end-2",
+          "endorserName": "Devon Carter",
+          "endorserUsername": "devon_beats",
+          "endorserAvatar": "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=600&q=80",
+          "endorserProfession": "Beat Maker",
+          "quote": "Maya's ear for low-end clarity and spatial width is world-class. One of the cleanest mixing engineers I've worked with.",
+          "projectTitle": "Late Night Transit"
+        }
+      ],
+      "achievements": [
+        "Featured in SynthFest Asia",
+        "Master Producer Recognition",
+        "Top 5 Electronic Collaborator"
+      ],
+      "completedCollaborationsCount": 18,
+      "followersCount": 1290,
+      "followingCount": 112,
+      "collaborationPreferences": {
+        "seekingProfessions": [
+          "Singer & Vocalist",
+          "Songwriter",
+          "Violinist"
+        ],
+        "preferredDAW": "Ableton Live 12",
+        "workingStyle": "Stem-based workflow, 48kHz / 24-bit WAV, transparent milestones.",
+        "compensationPreference": "Open to both paid production commissions & equal co-write royalty splits"
+      },
+      "updatedAt": "2026-11-17T18:57:32.137Z",
+      "compensationPreference": "Open to both paid production commissions & equal co-write royalty splits",
+      "musicalInfluences": [
+        "Ustad Amir Khan",
+        "Nusrat Fateh Ali Khan",
+        "A.R. Rahman",
+        "Jon Hopkins",
+        "Begum Akhtar"
+      ],
+      "equipmentList": [
+        "Neumann U87 Ai",
+        "Universal Audio Apollo x4",
+        "Genelec 8040B Monitors",
+        "Logic Pro X"
+      ]
+    },
+    {
+      "id": "profile-kabir",
+      "userId": "user-kabir",
+      "fullName": "Kabir Sen",
+      "username": "kabir_lyrics",
+      "avatarUrl": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80",
+      "coverUrl": "https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=1200&q=80",
+      "tagline": "Weaving poetic Urdu nazms and relatable contemporary Hindi ballads.",
+      "bio": "Born in Lucknow, steeped in classical Urdu poetry and contemporary Hindi storytelling. I write songs that evoke poignant nostalgia, yearning, and quiet hope. My words are written with meter and cadence in mind so they sit effortlessly on melodic contours.",
+      "primaryProfession": "Lyricist",
+      "professions": [
+        "Lyricist",
+        "Songwriter",
+        "Poet"
+      ],
+      "genres": [
+        "Bollywood",
+        "Indie",
+        "Sufi",
+        "Folk",
+        "Pop"
+      ],
+      "skills": [
+        "Urdu Shayari",
+        "Rhyme & Meter",
+        "Song Structure",
+        "Hindi Nazm",
+        "Emotional Storytelling"
+      ],
+      "experienceLevel": "ADVANCED",
+      "yearsOfExperience": 7,
+      "country": "India",
+      "city": "Lucknow",
+      "languages": [
+        "Hindi",
+        "Urdu",
+        "English"
+      ],
+      "availability": "AVAILABLE",
+      "remoteAvailable": true,
+      "isDemoAccount": true,
+      "isVerified": false,
+      "socialLinks": {
+        "instagram": "https://instagram.com/kabir_nazmein",
+        "youtube": "https://youtube.com/@kabirpoetry"
+      },
+      "portfolio": [
+        {
+          "id": "port-kabir-1",
+          "title": "Sheher Ki Tanhaaiyan (Spoken Cadence Demo)",
+          "type": "AUDIO",
+          "url": "/audio/demo-kabir-sheher.mp3",
+          "duration": "02:40",
+          "genre": "Acoustic / Spoken Word",
+          "description": "Vocal recitation of original Hindi poetry with rhythmic timing guidelines for composers.",
+          "audioKey": "spoken_lyric_cadence",
+          "playsCount": 1120,
+          "featured": true
+        },
+        {
+          "id": "port-kabir-2",
+          "title": "Rastein Na Mudey (Full Nazm & Meter Notes)",
+          "type": "LYRICS",
+          "url": "/docs/kabir-rastein.txt",
+          "duration": "3 Verses + Chorus",
+          "genre": "Indie Ballad / Ghazal",
+          "description": "Complete lyrical composition in Devanagari and Roman script with syllable counts and rhyming scheme (qaafiya & radeef).",
+          "lyricsText": "[Mukhda / Chorus]\nरास्ते जो मुड़ गए थे कल तलक,\nआज फिर उसी मोड़ पे खड़े मिले।\nतेरी यादों के चंद भीगे पन्ने,\nहवा की सरगोशियों में बहते मिले।\n\n[Antara 1 / Verse 1]\nखामोशियों ने ओढ़ ली है रात की चादर,\nसन्नाटा गवाही देता है दिल के मकान का।\nएक दीया जो जलाया था तेरी चौखट पे,\nवो आज भी मुंतज़िर है किसी पैगाम का।\n\n[Antara 2 / Verse 2]\nना शिकवा कोई, ना कोई मलाल बाकी है,\nबस रूह में दबी इक पुरानी बात बाकी है।\nतू गुज़र भी जाए तो अहसास रह जाता है,\nजैसे बारिश के बाद मिट्टी की महक बाकी है।",
+          "playsCount": 1450
+        }
+      ],
+      "endorsements": [
+        {
+          "id": "end-3",
+          "endorserName": "Aarav Sharma",
+          "endorserUsername": "aarav_vocalist",
+          "endorserAvatar": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80",
+          "endorserProfession": "Singer & Vocalist",
+          "quote": "Kabir understands how vowel sounds resonate inside a singer's throat. Singing his lyrics is like breathing natural poetry.",
+          "projectTitle": "Dastan-e-Dil"
+        }
+      ],
+      "achievements": [
+        "Sahitya Kala Samman Nominee",
+        "Featured Songwriter - Indie Waves",
+        "5 Completed Independent Songs"
+      ],
+      "completedCollaborationsCount": 15,
+      "followersCount": 960,
+      "followingCount": 88,
+      "collaborationPreferences": {
+        "seekingProfessions": [
+          "Singer & Vocalist",
+          "Composer",
+          "Guitarist"
+        ],
+        "preferredDAW": "Text / Notion / Voice Memos",
+        "workingStyle": "Collaborative songwriting sessions, deep discussions on emotional nuances of each line.",
+        "compensationPreference": "Open to passion collaborations with 50/50 publishing registration"
+      },
+      "updatedAt": "2026-11-17T18:57:32.137Z",
+      "compensationPreference": "Open to passion collaborations with 50/50 publishing registration",
+      "musicalInfluences": [
+        "Ustad Amir Khan",
+        "Nusrat Fateh Ali Khan",
+        "A.R. Rahman",
+        "Jon Hopkins",
+        "Begum Akhtar"
+      ],
+      "equipmentList": [
+        "Neumann U87 Ai",
+        "Universal Audio Apollo x4",
+        "Genelec 8040B Monitors",
+        "Logic Pro X"
+      ]
+    },
+    {
+      "id": "profile-elena",
+      "userId": "user-elena",
+      "fullName": "Elena Rostova",
+      "username": "elena_strings",
+      "avatarUrl": "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=600&q=80",
+      "coverUrl": "https://images.unsplash.com/photo-1465847899084-d164df4dedc6?auto=format&fit=crop&w=1200&q=80",
+      "tagline": "Expressive acoustic & electric violin for film scores, ambient folk, and world fusion.",
+      "bio": "Conservatory-trained concert violinist who found her heart in contemporary crossover, neoclassical ambient, and cinematic scoring. Equipped with a custom Austrian acoustic violin and 5-string electric violin with pedalboard.",
+      "primaryProfession": "Violinist",
+      "professions": [
+        "Violinist",
+        "Composer",
+        "Instrumentalist"
+      ],
+      "genres": [
+        "Classical",
+        "Ambient",
+        "Folk",
+        "Cinematic",
+        "World"
+      ],
+      "skills": [
+        "Sight Reading",
+        "Microtonal Glissando",
+        "String Arrangements",
+        "Loop Station",
+        "Pro Tools"
+      ],
+      "experienceLevel": "MASTER",
+      "yearsOfExperience": 16,
+      "country": "Germany",
+      "city": "Berlin",
+      "languages": [
+        "English",
+        "German",
+        "Russian"
+      ],
+      "availability": "OPEN_TO_COLLAB",
+      "remoteAvailable": true,
+      "isDemoAccount": true,
+      "isVerified": true,
+      "socialLinks": {
+        "spotify": "https://spotify.com/artist/elenarostova",
+        "youtube": "https://youtube.com/@elenastrings"
+      },
+      "portfolio": [
+        {
+          "id": "port-elena-1",
+          "title": "Echoes of the Taiga (Violin & Tape Reverb)",
+          "type": "AUDIO",
+          "url": "/audio/demo-elena-taiga.mp3",
+          "duration": "03:52",
+          "genre": "Neoclassical",
+          "description": "Layered solo violin recording using bowed textures and sustained harmonic overtones.",
+          "audioKey": "acoustic_violin_swell",
+          "playsCount": 3120,
+          "featured": true
+        }
+      ],
+      "endorsements": [],
+      "achievements": [
+        "Berlin Phil Chamber Soloist",
+        "Best Strings Performance 2024"
+      ],
+      "completedCollaborationsCount": 9,
+      "followersCount": 1450,
+      "followingCount": 95,
+      "collaborationPreferences": {
+        "seekingProfessions": [
+          "Composer",
+          "Music Producer",
+          "Pianist"
+        ],
+        "preferredDAW": "Pro Tools / Logic",
+        "workingStyle": "Delivers high-res dry & wet multi-mic takes (Coles 4038 ribbon & Schoeps condensers).",
+        "compensationPreference": "Available for indie film scores & session recordings"
+      },
+      "updatedAt": "2026-11-17T18:57:32.137Z",
+      "compensationPreference": "Available for indie film scores & session recordings",
+      "musicalInfluences": [
+        "Ustad Amir Khan",
+        "Nusrat Fateh Ali Khan",
+        "A.R. Rahman",
+        "Jon Hopkins",
+        "Begum Akhtar"
+      ],
+      "equipmentList": [
+        "Neumann U87 Ai",
+        "Universal Audio Apollo x4",
+        "Genelec 8040B Monitors",
+        "Logic Pro X"
+      ]
+    },
+    {
+      "id": "profile-rohan",
+      "userId": "user-rohan",
+      "fullName": "Rohan Kulkarni",
+      "username": "rohan_guitar",
+      "avatarUrl": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=600&q=80",
+      "coverUrl": "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1200&q=80",
+      "tagline": "Fingerstyle acoustic percussive guitar and dynamic electric rock riffs.",
+      "bio": "Guitar obsessive inspired by Andy McKee, John Mayer, and classic Indian fusion. Specializing in alternate tunings (DADGAD, DGDGAD), percussive acoustic body hits, and soaring electric solos with rich blues feeling.",
+      "primaryProfession": "Guitarist",
+      "professions": [
+        "Guitarist",
+        "Composer",
+        "Instrumentalist"
+      ],
+      "genres": [
+        "Indie",
+        "Rock",
+        "Acoustic",
+        "Folk",
+        "Fusion"
+      ],
+      "skills": [
+        "Fingerstyle",
+        "Percussive Guitar",
+        "Alternate Tunings",
+        "Pedalboard Tone",
+        "Reaper"
+      ],
+      "experienceLevel": "ADVANCED",
+      "yearsOfExperience": 9,
+      "country": "India",
+      "city": "Pune",
+      "languages": [
+        "Marathi",
+        "Hindi",
+        "English"
+      ],
+      "availability": "AVAILABLE",
+      "remoteAvailable": true,
+      "isDemoAccount": true,
+      "isVerified": false,
+      "socialLinks": {
+        "instagram": "https://instagram.com/rohan_guitarist",
+        "youtube": "https://youtube.com/@rohangtr"
+      },
+      "portfolio": [
+        {
+          "id": "port-rohan-1",
+          "title": "Monsoon Fingerstyle Rhapsody",
+          "type": "AUDIO",
+          "url": "/audio/demo-rohan-monsoon.mp3",
+          "duration": "03:12",
+          "genre": "Acoustic Fingerstyle",
+          "description": "Tuned to DADGAD, captured with stereo matched pair microphones.",
+          "audioKey": "acoustic_guitar_fingerstyle",
+          "playsCount": 1980,
+          "featured": true
+        }
+      ],
+      "endorsements": [],
+      "achievements": [
+        "All India Fingerstyle Award 2023",
+        "Top Guitarist Spotlight"
+      ],
+      "completedCollaborationsCount": 14,
+      "followersCount": 1110,
+      "followingCount": 78,
+      "collaborationPreferences": {
+        "seekingProfessions": [
+          "Singer & Vocalist",
+          "Drummer & Percussionist",
+          "Lyricist"
+        ],
+        "preferredDAW": "Reaper / Logic Pro",
+        "workingStyle": "Fast turnaround on rhythm & lead stems.",
+        "compensationPreference": "Open to passionate indie band projects & splits"
+      },
+      "updatedAt": "2026-11-17T18:57:32.137Z",
+      "compensationPreference": "Open to passionate indie band projects & splits",
+      "musicalInfluences": [
+        "Ustad Amir Khan",
+        "Nusrat Fateh Ali Khan",
+        "A.R. Rahman",
+        "Jon Hopkins",
+        "Begum Akhtar"
+      ],
+      "equipmentList": [
+        "Neumann U87 Ai",
+        "Universal Audio Apollo x4",
+        "Genelec 8040B Monitors",
+        "Logic Pro X"
+      ]
+    },
+    {
+      "id": "profile-priya",
+      "userId": "user-priya",
+      "fullName": "Priya Sundaram",
+      "username": "priya_carnatic",
+      "avatarUrl": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=600&q=80",
+      "coverUrl": "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=1200&q=80",
+      "tagline": "Carnatic gamakas meets contemporary basslines and jazz harmonies.",
+      "bio": "Concert vocalist rooted in South Indian Carnatic tradition with a flair for contemporary fusion, complex tala polyrhythms, and jazz harmonization. Winner of multiple Margazhi season concerts.",
+      "primaryProfession": "Singer & Vocalist",
+      "professions": [
+        "Singer & Vocalist",
+        "Composer"
+      ],
+      "genres": [
+        "Carnatic",
+        "Classical",
+        "Jazz",
+        "Fusion",
+        "World"
+      ],
+      "skills": [
+        "Gamaka Phrasing",
+        "Complex Laya & Tala",
+        "Konnakol",
+        "Veena Basics",
+        "Audacity"
+      ],
+      "experienceLevel": "MASTER",
+      "yearsOfExperience": 15,
+      "country": "India",
+      "city": "Chennai",
+      "languages": [
+        "Tamil",
+        "English",
+        "Sanskrit",
+        "Telugu"
+      ],
+      "availability": "OPEN_TO_COLLAB",
+      "remoteAvailable": true,
+      "isDemoAccount": true,
+      "isVerified": true,
+      "socialLinks": {
+        "youtube": "https://youtube.com/@priyasundaram"
+      },
+      "portfolio": [
+        {
+          "id": "port-priya-1",
+          "title": "Kalyani Raga Fusion Improvisation",
+          "type": "AUDIO",
+          "url": "/audio/demo-priya-kalyani.mp3",
+          "duration": "04:10",
+          "genre": "Carnatic Fusion",
+          "description": "Vocal improvisation in Raag Kalyani exploring energetic swara patterns.",
+          "audioKey": "carnatic_vocal_fusion",
+          "playsCount": 2240,
+          "featured": true
+        }
+      ],
+      "endorsements": [],
+      "achievements": [
+        "Yuva Kala Bharathi",
+        "Featured Classical Vocalist"
+      ],
+      "completedCollaborationsCount": 8,
+      "followersCount": 920,
+      "followingCount": 45,
+      "collaborationPreferences": {
+        "seekingProfessions": [
+          "Bassist",
+          "Drummer & Percussionist",
+          "Music Producer"
+        ],
+        "preferredDAW": "Logic Pro",
+        "workingStyle": "Loves experimental fusion arrangements with acoustic percussion.",
+        "compensationPreference": "Open to fusion collective projects & master splits"
+      },
+      "updatedAt": "2026-11-17T18:57:32.137Z",
+      "compensationPreference": "Open to fusion collective projects & master splits",
+      "musicalInfluences": [
+        "Ustad Amir Khan",
+        "Nusrat Fateh Ali Khan",
+        "A.R. Rahman",
+        "Jon Hopkins",
+        "Begum Akhtar"
+      ],
+      "equipmentList": [
+        "Neumann U87 Ai",
+        "Universal Audio Apollo x4",
+        "Genelec 8040B Monitors",
+        "Logic Pro X"
+      ]
+    },
+    {
+      "id": "profile-devon",
+      "userId": "user-devon",
+      "fullName": "Devon Carter",
+      "username": "devon_beats",
+      "avatarUrl": "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=600&q=80",
+      "coverUrl": "https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=1200&q=80",
+      "tagline": "Golden age boom-bap, neo-soul warmth, and hard-hitting modern trap bounce.",
+      "bio": "Producer and sound collector from Atlanta. I chop vintage soul vinyl on the MPC Live and blend it with punchy custom 808s and warm saturation. Worked with indie rappers and R&B vocalists across three continents.",
+      "primaryProfession": "Beat Maker",
+      "professions": [
+        "Beat Maker",
+        "Music Producer"
+      ],
+      "genres": [
+        "Hip-Hop",
+        "R&B",
+        "Soul",
+        "Trap",
+        "Lo-Fi"
+      ],
+      "skills": [
+        "MPC Finger Drumming",
+        "Vinyl Sampling",
+        "808 Tuning",
+        "FL Studio",
+        "Groove Quantization"
+      ],
+      "experienceLevel": "ADVANCED",
+      "yearsOfExperience": 6,
+      "country": "United States",
+      "city": "Atlanta",
+      "languages": [
+        "English"
+      ],
+      "availability": "AVAILABLE",
+      "remoteAvailable": true,
+      "isDemoAccount": true,
+      "isVerified": false,
+      "socialLinks": {
+        "spotify": "https://spotify.com/artist/devoncarter",
+        "soundcloud": "https://soundcloud.com/devonbeats"
+      },
+      "portfolio": [
+        {
+          "id": "port-devon-1",
+          "title": "Sunday Morning In Brooklyn (Soul Chop)",
+          "type": "AUDIO",
+          "url": "/audio/demo-devon-soul.mp3",
+          "duration": "02:45",
+          "genre": "Hip-Hop / Soul",
+          "description": "Warm vinyl horn chops over swinging drums.",
+          "audioKey": "hiphop_soul_bounce",
+          "playsCount": 3400,
+          "featured": true
+        },
+        {
+          "id": "port-devon-2",
+          "title": "Midnight Atlanta 808 & Stems Kit",
+          "type": "PRODUCTION",
+          "url": "/stems/devon-atlanta-pack.zip",
+          "duration": "Loop Pack",
+          "genre": "Neo-Soul / Trap",
+          "description": "Full stems: vinyl chops, tuned 808, sidechain kick, hi-hat rolls, and Rhodes chord loops.",
+          "productionBpm": 84,
+          "productionKey": "F Minor",
+          "stemsIncluded": true,
+          "playsCount": 2150
+        }
+      ],
+      "endorsements": [],
+      "achievements": [
+        "Beat Battle Atlanta Champion",
+        "50K+ Streams on Independent Releases"
+      ],
+      "completedCollaborationsCount": 22,
+      "followersCount": 1680,
+      "followingCount": 140,
+      "collaborationPreferences": {
+        "seekingProfessions": [
+          "Singer & Vocalist",
+          "Lyricist",
+          "Pianist & Keyboardist"
+        ],
+        "preferredDAW": "FL Studio 21 & MPC",
+        "workingStyle": "Ready to send exclusive beat packs and trade track ideas.",
+        "compensationPreference": "Non-exclusive leases ($50) or 50/50 stream splits"
+      },
+      "updatedAt": "2026-11-17T18:57:32.137Z",
+      "compensationPreference": "Non-exclusive leases ($50) or 50/50 stream splits",
+      "musicalInfluences": [
+        "Ustad Amir Khan",
+        "Nusrat Fateh Ali Khan",
+        "A.R. Rahman",
+        "Jon Hopkins",
+        "Begum Akhtar"
+      ],
+      "equipmentList": [
+        "Neumann U87 Ai",
+        "Universal Audio Apollo x4",
+        "Genelec 8040B Monitors",
+        "Logic Pro X"
+      ]
+    },
+    {
+      "id": "profile-ananya",
+      "userId": "user-ananya",
+      "fullName": "Ananya Roy",
+      "username": "ananya_composer",
+      "avatarUrl": "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=600&q=80",
+      "coverUrl": "https://images.unsplash.com/photo-1507676184212-d03ab07a01bf?auto=format&fit=crop&w=1200&q=80",
+      "tagline": "Orchestral film scoring, delicate piano nocturnes, and cinematic themes.",
+      "bio": "Composer and concert pianist scoring independent feature films, documentaries, and theatre. I craft emotional, narrative-driven scores with full symphonic orchestration and intimate felt piano.",
+      "primaryProfession": "Composer",
+      "professions": [
+        "Composer",
+        "Pianist & Keyboardist",
+        "Songwriter"
+      ],
+      "genres": [
+        "Classical",
+        "Cinematic",
+        "Ambient",
+        "Folk",
+        "Indie"
+      ],
+      "skills": [
+        "Orchestral Arrangement",
+        "Piano Improvisation",
+        "Cubase",
+        "Sibelius Score Notation",
+        "Spitfire Audio"
+      ],
+      "experienceLevel": "MASTER",
+      "yearsOfExperience": 11,
+      "country": "India",
+      "city": "Kolkata",
+      "languages": [
+        "Bengali",
+        "Hindi",
+        "English"
+      ],
+      "availability": "AVAILABLE",
+      "remoteAvailable": true,
+      "isDemoAccount": true,
+      "isVerified": true,
+      "socialLinks": {
+        "spotify": "https://spotify.com/artist/ananyaroy"
+      },
+      "portfolio": [
+        {
+          "id": "port-ananya-1",
+          "title": "Theme for Autumn Rain (Felt Piano & Strings)",
+          "type": "AUDIO",
+          "url": "/audio/demo-ananya-rain.mp3",
+          "duration": "03:30",
+          "genre": "Cinematic / Classical",
+          "description": "Intimate felt piano with layered gentle cello.",
+          "audioKey": "piano_cinematic_nocturne",
+          "playsCount": 2150,
+          "featured": true
+        }
+      ],
+      "endorsements": [],
+      "achievements": [
+        "Best Original Score - Kolkata Indie Film Fest",
+        "Trinity College Grade 8 with Distinction"
+      ],
+      "completedCollaborationsCount": 16,
+      "followersCount": 1340,
+      "followingCount": 82,
+      "collaborationPreferences": {
+        "seekingProfessions": [
+          "Singer & Vocalist",
+          "Violinist",
+          "Lyricist"
+        ],
+        "preferredDAW": "Cubase 13 Pro",
+        "workingStyle": "Detail-oriented cue sheets, structured timelines.",
+        "compensationPreference": "Commission-based scoring & indie revenue shares"
+      },
+      "updatedAt": "2026-11-17T18:57:32.137Z",
+      "compensationPreference": "Commission-based scoring & indie revenue shares",
+      "musicalInfluences": [
+        "Ustad Amir Khan",
+        "Nusrat Fateh Ali Khan",
+        "A.R. Rahman",
+        "Jon Hopkins",
+        "Begum Akhtar"
+      ],
+      "equipmentList": [
+        "Neumann U87 Ai",
+        "Universal Audio Apollo x4",
+        "Genelec 8040B Monitors",
+        "Logic Pro X"
+      ]
+    },
+    {
+      "id": "profile-zayn",
+      "userId": "user-zayn",
+      "fullName": "Zayn Farooqi",
+      "username": "zayn_drummer",
+      "avatarUrl": "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=600&q=80",
+      "coverUrl": "https://images.unsplash.com/photo-1519892300165-cb5542fb47c7?auto=format&fit=crop&w=1200&q=80",
+      "tagline": "Tabla virtuoso and live hybrid kit drummer for fusion and rock bands.",
+      "bio": "Trained in Punjab Gharana tabla tradition alongside modern acoustic kit drumming. I specialize in energetic rhythmic conversations, complex polyrhythms in 7/8 and 9/8, and explosive rock-fusion beats.",
+      "primaryProfession": "Drummer & Percussionist",
+      "professions": [
+        "Drummer & Percussionist",
+        "Instrumentalist"
+      ],
+      "genres": [
+        "Fusion",
+        "Rock",
+        "Hindustani",
+        "World",
+        "Jazz"
+      ],
+      "skills": [
+        "Tabla Rhythms",
+        "Live Drum Kit",
+        "Cajon",
+        "Djembe",
+        "Studio Mic Technique"
+      ],
+      "experienceLevel": "ADVANCED",
+      "yearsOfExperience": 10,
+      "country": "India",
+      "city": "Mumbai",
+      "languages": [
+        "Hindi",
+        "English",
+        "Urdu"
+      ],
+      "availability": "AVAILABLE",
+      "remoteAvailable": true,
+      "isDemoAccount": true,
+      "isVerified": false,
+      "socialLinks": {
+        "instagram": "https://instagram.com/zayn_percussion"
+      },
+      "portfolio": [
+        {
+          "id": "port-zayn-1",
+          "title": "Punjab Gharana Teentaal into Rock Drum Groove",
+          "type": "AUDIO",
+          "url": "/audio/demo-zayn-tabla.mp3",
+          "duration": "02:50",
+          "genre": "Fusion / Percussion",
+          "description": "Fast tabla kaydas seamlessly evolving into double-kick rock kit groove.",
+          "audioKey": "percussion_tabla_groove",
+          "playsCount": 2600,
+          "featured": true
+        }
+      ],
+      "endorsements": [],
+      "achievements": [
+        "National Youth Festival Gold",
+        "50+ Stage Concerts in India & Abroad"
+      ],
+      "completedCollaborationsCount": 19,
+      "followersCount": 1540,
+      "followingCount": 105,
+      "collaborationPreferences": {
+        "seekingProfessions": [
+          "Bassist",
+          "Guitarist",
+          "Music Producer"
+        ],
+        "preferredDAW": "Logic Pro",
+        "workingStyle": "Recorded with 8-channel dedicated drum mic suite.",
+        "compensationPreference": "Open to band collaborations & session recording fees"
+      },
+      "updatedAt": "2026-11-17T18:57:32.137Z",
+      "compensationPreference": "Open to band collaborations & session recording fees",
+      "musicalInfluences": [
+        "Ustad Amir Khan",
+        "Nusrat Fateh Ali Khan",
+        "A.R. Rahman",
+        "Jon Hopkins",
+        "Begum Akhtar"
+      ],
+      "equipmentList": [
+        "Neumann U87 Ai",
+        "Universal Audio Apollo x4",
+        "Genelec 8040B Monitors",
+        "Logic Pro X"
+      ]
+    },
+    {
+      "id": "profile-sophie",
+      "userId": "user-sophie",
+      "fullName": "Sophie Laurent",
+      "username": "sophie_audio",
+      "avatarUrl": "https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?auto=format&fit=crop&w=600&q=80",
+      "coverUrl": "https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=1200&q=80",
+      "tagline": "Bringing warmth, air, punch, and commercial loudness to independent music.",
+      "bio": "Mixing and mastering engineer based in Paris with analog summing equipment (SSL G-Comp, Pultec EQs) and pristine digital tools. Dedicated to preserving dynamic emotional energy while delivering streaming-ready mixes.",
+      "primaryProfession": "Mixing & Mastering Engineer",
+      "professions": [
+        "Mixing & Mastering Engineer",
+        "Music Producer"
+      ],
+      "genres": [
+        "Indie",
+        "Pop",
+        "Electronic",
+        "Rock",
+        "R&B"
+      ],
+      "skills": [
+        "Analog Summing",
+        "Vocal Tuning",
+        "Stereo Mastering",
+        "Dolby Atmos",
+        "Pro Tools Ultimate"
+      ],
+      "experienceLevel": "MASTER",
+      "yearsOfExperience": 12,
+      "country": "France",
+      "city": "Paris",
+      "languages": [
+        "French",
+        "English"
+      ],
+      "availability": "AVAILABLE",
+      "remoteAvailable": true,
+      "isDemoAccount": true,
+      "isVerified": true,
+      "socialLinks": {
+        "spotify": "https://spotify.com/artist/sophielaurent"
+      },
+      "portfolio": [
+        {
+          "id": "port-sophie-1",
+          "title": "Mastering Before & After Comparison",
+          "type": "AUDIO",
+          "url": "/audio/demo-sophie-master.mp3",
+          "duration": "02:15",
+          "genre": "Indie Pop",
+          "description": "Demonstrating depth, stereo width, and analog headroom enhancement.",
+          "audioKey": "mastering_demo_warmth",
+          "playsCount": 3890,
+          "featured": true
+        }
+      ],
+      "endorsements": [],
+      "achievements": [
+        "AES Member",
+        "Over 200 mixed tracks on Apple Music & Spotify"
+      ],
+      "completedCollaborationsCount": 31,
+      "followersCount": 1890,
+      "followingCount": 120,
+      "collaborationPreferences": {
+        "seekingProfessions": [
+          "Music Producer",
+          "Singer & Vocalist",
+          "Songwriter"
+        ],
+        "preferredDAW": "Pro Tools Ultimate & Pyramix",
+        "workingStyle": "Detailed stem checklists, 2 revision passes included.",
+        "compensationPreference": "Indie rates with mastering packages"
+      },
+      "updatedAt": "2026-11-17T18:57:32.137Z",
+      "compensationPreference": "Indie rates with mastering packages",
+      "musicalInfluences": [
+        "Ustad Amir Khan",
+        "Nusrat Fateh Ali Khan",
+        "A.R. Rahman",
+        "Jon Hopkins",
+        "Begum Akhtar"
+      ],
+      "equipmentList": [
+        "Neumann U87 Ai",
+        "Universal Audio Apollo x4",
+        "Genelec 8040B Monitors",
+        "Logic Pro X"
+      ]
+    },
+    {
+      "id": "profile-tarun",
+      "userId": "user-tarun",
+      "fullName": "Tarun Mehta",
+      "username": "tarun_bass",
+      "avatarUrl": "https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?auto=format&fit=crop&w=600&q=80",
+      "coverUrl": "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1200&q=80",
+      "tagline": "Grooving electric & synth bass for funk, indie, and contemporary jazz.",
+      "bio": "Bass player providing solid foundation, tasteful walking lines, and punchy synth bass. Playing Fender Jazz 5-string, fretless acoustic bass, and Novation Bass Station.",
+      "primaryProfession": "Bassist",
+      "professions": [
+        "Bassist",
+        "Instrumentalist"
+      ],
+      "genres": [
+        "Funk",
+        "Indie",
+        "Jazz",
+        "Rock",
+        "Electronic"
+      ],
+      "skills": [
+        "Fretless Bass",
+        "Slap Technique",
+        "Synth Bass",
+        "Sight Reading",
+        "Ableton"
+      ],
+      "experienceLevel": "ADVANCED",
+      "yearsOfExperience": 8,
+      "country": "India",
+      "city": "Bengaluru",
+      "languages": [
+        "Kannada",
+        "Hindi",
+        "English"
+      ],
+      "availability": "AVAILABLE",
+      "remoteAvailable": true,
+      "isDemoAccount": true,
+      "isVerified": false,
+      "socialLinks": {
+        "instagram": "https://instagram.com/tarun_bass"
+      },
+      "portfolio": [
+        {
+          "id": "port-tarun-1",
+          "title": "Funky Tight Pocket in Eb",
+          "type": "AUDIO",
+          "url": "/audio/demo-tarun-bass.mp3",
+          "duration": "02:20",
+          "genre": "Funk / Soul",
+          "description": "Punchy bass groove with envelope filter textures.",
+          "audioKey": "bass_funk_groove",
+          "playsCount": 1450,
+          "featured": true
+        }
+      ],
+      "endorsements": [],
+      "achievements": [
+        "Bengaluru Jazz Fest Performer",
+        "Session Bassist on 15 EPs"
+      ],
+      "completedCollaborationsCount": 17,
+      "followersCount": 810,
+      "followingCount": 70,
+      "collaborationPreferences": {
+        "seekingProfessions": [
+          "Drummer & Percussionist",
+          "Guitarist",
+          "Music Producer"
+        ],
+        "preferredDAW": "Ableton Live",
+        "workingStyle": "Clean DI + mic amp tracks provided.",
+        "compensationPreference": "Open to passionate funk/fusion collabs"
+      },
+      "updatedAt": "2026-11-17T18:57:32.137Z",
+      "compensationPreference": "Open to passionate funk/fusion collabs",
+      "musicalInfluences": [
+        "Ustad Amir Khan",
+        "Nusrat Fateh Ali Khan",
+        "A.R. Rahman",
+        "Jon Hopkins",
+        "Begum Akhtar"
+      ],
+      "equipmentList": [
+        "Neumann U87 Ai",
+        "Universal Audio Apollo x4",
+        "Genelec 8040B Monitors",
+        "Logic Pro X"
+      ]
+    },
+    {
+      "id": "profile-fatima",
+      "userId": "user-fatima",
+      "fullName": "Fatima Al-Mansoor",
+      "username": "fatima_writer",
+      "avatarUrl": "https://images.unsplash.com/photo-1567532939604-b6b5b0db2604?auto=format&fit=crop&w=600&q=80",
+      "coverUrl": "https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=1200&q=80",
+      "tagline": "Lyrical narratives on diaspora, belonging, and Middle Eastern desert folk.",
+      "bio": "Songwriter and bilingual lyricist writing in Arabic and English. Exploring acoustic folk, world textures, and contemporary indie pop.",
+      "primaryProfession": "Songwriter",
+      "professions": [
+        "Songwriter",
+        "Lyricist",
+        "Singer & Vocalist"
+      ],
+      "genres": [
+        "Folk",
+        "Indie",
+        "Pop",
+        "World"
+      ],
+      "skills": [
+        "Bilingual Lyricism",
+        "Acoustic Guitar",
+        "Vocal Harmonies"
+      ],
+      "experienceLevel": "ADVANCED",
+      "yearsOfExperience": 6,
+      "country": "UAE",
+      "city": "Dubai",
+      "languages": [
+        "Arabic",
+        "English"
+      ],
+      "availability": "OPEN_TO_COLLAB",
+      "remoteAvailable": true,
+      "isDemoAccount": true,
+      "isVerified": false,
+      "socialLinks": {
+        "instagram": "https://instagram.com/fatima_songs"
+      },
+      "portfolio": [
+        {
+          "id": "port-fatima-1",
+          "title": "Oud & Voice Demo: Sand & Starlight",
+          "type": "AUDIO",
+          "url": "/audio/demo-fatima-sand.mp3",
+          "duration": "03:15",
+          "genre": "World Folk",
+          "description": "Arabic acoustic vocal piece with warm quarter-tone inflections.",
+          "audioKey": "acoustic_arabic_folk",
+          "playsCount": 1670,
+          "featured": true
+        }
+      ],
+      "endorsements": [],
+      "achievements": [
+        "Dubai Music Week Best Songwriter",
+        "Featured on Middle East Indie Waves"
+      ],
+      "completedCollaborationsCount": 11,
+      "followersCount": 940,
+      "followingCount": 86,
+      "collaborationPreferences": {
+        "seekingProfessions": [
+          "Music Producer",
+          "Violinist",
+          "Pianist & Keyboardist"
+        ],
+        "preferredDAW": "Logic Pro",
+        "workingStyle": "Looking for delicate organic production.",
+        "compensationPreference": "Open to acoustic song co-writing & split releases"
+      },
+      "updatedAt": "2026-11-17T18:57:32.137Z",
+      "compensationPreference": "Open to acoustic song co-writing & split releases",
+      "musicalInfluences": [
+        "Ustad Amir Khan",
+        "Nusrat Fateh Ali Khan",
+        "A.R. Rahman",
+        "Jon Hopkins",
+        "Begum Akhtar"
+      ],
+      "equipmentList": [
+        "Neumann U87 Ai",
+        "Universal Audio Apollo x4",
+        "Genelec 8040B Monitors",
+        "Logic Pro X"
+      ]
+    }
+  ],
+  "follows": [
+    {
+      "followerId": "user-maya",
+      "followingId": "user-aarav",
+      "createdAt": "2026-11-17T18:57:32.137Z"
+    },
+    {
+      "followerId": "user-kabir",
+      "followingId": "user-aarav",
+      "createdAt": "2026-11-17T18:57:32.137Z"
+    },
+    {
+      "followerId": "user-aarav",
+      "followingId": "user-maya",
+      "createdAt": "2026-11-17T18:57:32.137Z"
+    }
+  ],
+  "favourites": [
+    {
+      "userId": "user-aarav",
+      "musicianId": "user-maya",
+      "createdAt": "2026-11-17T18:57:32.137Z"
+    },
+    {
+      "userId": "user-aarav",
+      "musicianId": "user-kabir",
+      "createdAt": "2026-11-17T18:57:32.137Z"
+    }
+  ],
+  "collabRequests": [
+    {
+      "id": "collab-req-1795087907152",
+      "senderId": "user-aarav",
+      "sender": {
+        "id": "user-aarav",
+        "fullName": "Aarav Sharma",
+        "username": "aarav_vocalist",
+        "avatarUrl": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80",
+        "profession": "Singer & Vocalist"
+      },
+      "recipientId": "user-kabir",
+      "recipient": {
+        "id": "user-kabir",
+        "fullName": "Kabir Sen",
+        "username": "kabir_lyrics",
+        "avatarUrl": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80",
+        "profession": "Lyricist"
+      },
+      "projectTitle": "Original Cross-Genre Collaboration",
+      "projectConcept": "Draft a collaboration proposal to @kabir_lyrics for an acoustic indie fusion track",
+      "targetGenre": "Indie Fusion",
+      "roleRequested": "Lyricist",
+      "collaborationType": "REMOTE",
+      "compensationType": "ROYALTY_SPLIT",
+      "budget": "50% Master / 50% Publishing",
+      "expectedContribution": "Co-writing melody, tracking stems at 24-bit 48kHz, and final mix review.",
+      "attachments": [],
+      "timeline": "3-4 weeks",
+      "status": "PENDING",
+      "createdAt": "2026-11-19T11:31:47.152Z",
+      "updatedAt": "2026-11-19T11:31:47.152Z"
+    },
+    {
+      "id": "collab-req-1795087850293",
+      "senderId": "user-aarav",
+      "sender": {
+        "id": "user-aarav",
+        "fullName": "Aarav Sharma",
+        "username": "aarav_vocalist",
+        "avatarUrl": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80",
+        "profession": "Singer & Vocalist"
+      },
+      "recipientId": "user-maya",
+      "recipient": {
+        "id": "user-maya",
+        "fullName": "Maya Chen",
+        "username": "mayachen_producer",
+        "avatarUrl": "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=600&q=80",
+        "profession": "Music Producer"
+      },
+      "projectTitle": "Original Cross-Genre Collaboration",
+      "projectConcept": "Draft a collaboration proposal to @mayachen_producer for an acoustic indie fusion track",
+      "targetGenre": "Indie Fusion",
+      "roleRequested": "Music Producer",
+      "collaborationType": "REMOTE",
+      "compensationType": "ROYALTY_SPLIT",
+      "budget": "50% Master / 50% Publishing",
+      "expectedContribution": "Co-writing melody, tracking stems at 24-bit 48kHz, and final mix review.",
+      "attachments": [],
+      "timeline": "3-4 weeks",
+      "status": "PENDING",
+      "createdAt": "2026-11-19T11:30:50.293Z",
+      "updatedAt": "2026-11-19T11:30:50.293Z"
+    },
+    {
+      "id": "collab-req-1",
+      "senderId": "user-kabir",
+      "sender": {
+        "id": "user-kabir",
+        "fullName": "Kabir Sen",
+        "username": "kabir_lyrics",
+        "avatarUrl": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80",
+        "profession": "Lyricist"
+      },
+      "recipientId": "user-aarav",
+      "recipient": {
+        "id": "user-aarav",
+        "fullName": "Aarav Sharma",
+        "username": "aarav_vocalist",
+        "avatarUrl": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80",
+        "profession": "Singer & Vocalist"
+      },
+      "projectTitle": "Chinar Ke Patte (Autumn in Kashmir)",
+      "projectConcept": "An evocative acoustic Sufi ballad about seasonal changes and nostalgia. Looking for deep, emotive lead vocals with classical alaap.",
+      "targetGenre": "Sufi / Acoustic",
+      "roleRequested": "Lead Vocalist",
+      "collaborationType": "REMOTE",
+      "compensationType": "ROYALTY_SPLIT",
+      "budget": "50/50 Master & Publishing Split",
+      "deadline": "2026-12-15",
+      "expectedContribution": "Lead vocal track + 2 backing harmony takes in 24-bit 48kHz WAV.",
+      "referenceLink": "https://soundcloud.com/demo/chinar-guide",
+      "timeline": "3 weeks for lead and backing vocal stems",
+      "status": "PENDING",
+      "createdAt": "2024-03-14T10:00:00.000Z",
+      "updatedAt": "2024-03-14T10:00:00.000Z"
+    },
+    {
+      "id": "collab-req-2",
+      "senderId": "user-maya",
+      "sender": {
+        "id": "user-maya",
+        "fullName": "Maya Chen",
+        "username": "mayachen_producer",
+        "avatarUrl": "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=600&q=80",
+        "profession": "Music Producer"
+      },
+      "recipientId": "user-elena",
+      "recipient": {
+        "id": "user-elena",
+        "fullName": "Elena Rostova",
+        "username": "elena_strings",
+        "avatarUrl": "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=600&q=80",
+        "profession": "Violinist"
+      },
+      "projectTitle": "Solaris Nights EP",
+      "projectConcept": "Cinematic electronic track needing a soaring violin melody across the climax and ambient bowed drone intro.",
+      "targetGenre": "Electronic / Ambient",
+      "roleRequested": "Solo Violinist",
+      "collaborationType": "REMOTE",
+      "compensationType": "PAID",
+      "budget": "€350 + 20% streaming points",
+      "deadline": "2026-11-30",
+      "expectedContribution": "Solo violin lead stems dry and wet via ribbon mic.",
+      "timeline": "2 weeks",
+      "status": "ACCEPTED",
+      "responseMessage": "Thrilled to work on this! Downloading the guide track now.",
+      "createdAt": "2024-03-10T14:30:00.000Z",
+      "updatedAt": "2024-03-11T09:15:00.000Z"
+    }
+  ],
+  "reports": [],
+  "notifications": [
+    {
+      "id": "notif-1795087907154-hk5ut",
+      "userId": "user-kabir",
+      "title": "New Collaboration Proposal via SETU",
+      "message": "Original Cross-Genre Collaboration - collaboration request received.",
+      "type": "COLLAB_RECEIVED",
+      "link": "/dashboard/collaborations",
+      "read": false,
+      "createdAt": "2026-11-19T11:31:47.154Z"
+    },
+    {
+      "id": "notif-1795087907152-pkqci",
+      "userId": "user-kabir",
+      "title": "New Collaboration Proposal",
+      "message": "Aarav Sharma invited you to collaborate on \"Original Cross-Genre Collaboration\".",
+      "type": "COLLAB_RECEIVED",
+      "link": "/dashboard/collaborations",
+      "read": false,
+      "createdAt": "2026-11-19T11:31:47.152Z"
+    },
+    {
+      "id": "notif-1795087850296-nhzs5",
+      "userId": "user-maya",
+      "title": "New Collaboration Proposal via SETU",
+      "message": "Original Cross-Genre Collaboration - collaboration request received.",
+      "type": "COLLAB_REQUEST",
+      "read": false,
+      "createdAt": "2026-11-19T11:30:50.296Z"
+    },
+    {
+      "id": "notif-1795087850293-jzpkp",
+      "userId": "user-maya",
+      "title": "New Collaboration Proposal",
+      "message": "Aarav Sharma invited you to collaborate on \"Original Cross-Genre Collaboration\".",
+      "type": "COLLAB_RECEIVED",
+      "link": "/dashboard/collaborations",
+      "read": false,
+      "createdAt": "2026-11-19T11:30:50.293Z"
+    },
+    {
+      "id": "notif-1794941852161-km21u",
+      "userId": "user-maya",
+      "title": "Phase 1 Audit Alert",
+      "message": "Testing notification creation contract.",
+      "type": "FOLLOW",
+      "read": false,
+      "createdAt": "2026-11-17T18:57:32.161Z"
+    },
+    {
+      "id": "notif-1",
+      "userId": "user-aarav",
+      "title": "New Collaboration Proposal",
+      "message": "Kabir Sen proposed collaborating on \"Chinar Ke Patte (Autumn in Kashmir)\".",
+      "type": "COLLAB_RECEIVED",
+      "link": "/dashboard/collaborations",
+      "read": false,
+      "createdAt": "2024-03-14T10:05:00.000Z"
+    },
+    {
+      "id": "notif-2",
+      "userId": "user-maya",
+      "title": "Proposal Accepted!",
+      "message": "Elena Rostova accepted your collaboration proposal for \"Solaris Nights EP\".",
+      "type": "COLLAB_ACCEPTED",
+      "link": "/dashboard/collaborations",
+      "read": true,
+      "createdAt": "2024-03-11T09:16:00.000Z"
+    }
+  ]
+}

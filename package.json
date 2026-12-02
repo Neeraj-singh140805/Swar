@@ -1,0 +1,28 @@
+{
+  "name": "swar-ecosystem",
+  "version": "1.0.0",
+  "description": "SWAR - AI-Powered Music Networking & Collaboration Platform",
+  "private": true,
+  "scripts": {
+    "dev:server": "cd server && ./node_modules/.bin/tsx src/server.ts",
+    "dev:client": "cd client && ./node_modules/.bin/vite",
+    "build:client": "cd client && ./node_modules/.bin/vite build",
+    "build:server": "cd server && ./node_modules/.bin/tsc",
+    "build": "npm run build:server && npm run build:client",
+    "start": "cd server && node dist/server/src/server.js",
+    "db:seed:demo": "cd server && npm run db:seed:demo",
+    "db:clear:demo": "cd server && npm run db:clear:demo",
+    "db:status": "cd server && npm run db:status",
+    "test:real-data": "cd server && npm run test:real-data",
+    "test:phase2": "cd server && node dist/server/src/test-phase2.js",
+    "admin:setup": "cd server && npm run admin:setup"
+  },
+  "keywords": [
+    "music",
+    "collaboration",
+    "artists",
+    "networking",
+    "swar"
+  ],
+  "author": "SWAR Team"
+}
