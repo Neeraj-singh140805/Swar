@@ -33,6 +33,9 @@ function getCanonicalDataFilePath(): string {
   if (process.env.SWAR_DATA_FILE) {
     return path.resolve(process.env.SWAR_DATA_FILE);
   }
+  if (process.env.VERCEL) {
+    return path.join('/tmp', 'swar-data', 'swar-data.json');
+  }
   let currentDir = __dirname;
   while (currentDir !== '/' && !fs.existsSync(path.join(currentDir, 'package.json'))) {
     currentDir = path.dirname(currentDir);
@@ -137,6 +140,10 @@ class Database {
 
   private saveData(data?: DatabaseState) {
     try {
+      const dir = path.dirname(DATA_FILE);
+      if (!fs.existsSync(dir)) {
+        fs.mkdirSync(dir, { recursive: true });
+      }
       fs.writeFileSync(DATA_FILE, JSON.stringify(data || this.state, null, 2), 'utf-8');
     } catch (err) {
       console.error('[Database] Failed to save swar-data.json:', err);

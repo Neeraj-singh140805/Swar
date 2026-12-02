@@ -255,7 +255,10 @@ authRouter.post('/demo-audio', requireAuth, (req: AuthenticatedRequest, res: Res
     };
     const ext = extMap[mimeSubtype] || (extFromName && extMap[extFromName]) || 'mp3';
 
-    const audioUploadsDir = path.join(__dirname, '../../uploads/audio');
+    const isVercel = Boolean(process.env.VERCEL);
+    const audioUploadsDir = isVercel
+      ? path.join('/tmp', 'swar-uploads', 'audio')
+      : path.join(__dirname, '../../uploads/audio');
     if (!fs.existsSync(audioUploadsDir)) {
       fs.mkdirSync(audioUploadsDir, { recursive: true });
     }
@@ -265,7 +268,9 @@ authRouter.post('/demo-audio', requireAuth, (req: AuthenticatedRequest, res: Res
     const storedFilePath = path.join(audioUploadsDir, storedFileName);
     fs.writeFileSync(storedFilePath, buffer);
 
-    const audioUrl = `/uploads/audio/${storedFileName}`;
+    const audioUrl = isVercel
+      ? `/api/uploads/audio/${storedFileName}`
+      : `/uploads/audio/${storedFileName}`;
     const existingProfile = db.getMusicianById(req.user!.id);
     const cleanTitle = (typeof title === 'string' && title.trim())
       ? title.trim()

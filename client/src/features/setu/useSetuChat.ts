@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { tokenStorage } from '../../lib/api';
+import { tokenStorage, apiUrl } from '../../lib/api';
 import { SetuMessageItem, SetuConversationSummary, PendingActionCard, AudioAnalysisCard } from './types';
 
 const INITIAL_WELCOME_MESSAGE: SetuMessageItem = {
@@ -27,7 +27,8 @@ export function useSetuChat() {
     if (!token) return;
 
     try {
-      const res = await fetch('/api/setu/conversations', {
+      const res = await fetch(apiUrl('/api/setu/conversations'), {
+        credentials: 'include',
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (res.ok) {
@@ -83,8 +84,9 @@ export function useSetuChat() {
     abortControllerRef.current = controller;
 
     try {
-      const response = await fetch('/api/setu/chat/stream', {
+      const response = await fetch(apiUrl('/api/setu/chat/stream'), {
         method: 'POST',
+        credentials: 'include',
         headers,
         body: JSON.stringify({
           message: content.trim(),
@@ -258,8 +260,9 @@ export function useSetuChat() {
     }
 
     try {
-      const res = await fetch(`/api/setu/actions/${actionId}/confirm`, {
+      const res = await fetch(apiUrl(`/api/setu/actions/${actionId}/confirm`), {
         method: 'POST',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
@@ -356,8 +359,9 @@ export function useSetuChat() {
 
     const token = tokenStorage.get();
     try {
-      const res = await fetch('/api/setu/analyze-audio', {
+      const res = await fetch(apiUrl('/api/setu/analyze-audio'), {
         method: 'POST',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
@@ -416,7 +420,8 @@ export function useSetuChat() {
     setError(null);
 
     try {
-      const res = await fetch(`/api/setu/conversations/${id}`, {
+      const res = await fetch(apiUrl(`/api/setu/conversations/${id}`), {
+        credentials: 'include',
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (res.ok) {
@@ -449,8 +454,9 @@ export function useSetuChat() {
     if (!token) return;
 
     try {
-      const res = await fetch(`/api/setu/conversations/${id}`, {
+      const res = await fetch(apiUrl(`/api/setu/conversations/${id}`), {
         method: 'DELETE',
+        credentials: 'include',
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (res.ok) {

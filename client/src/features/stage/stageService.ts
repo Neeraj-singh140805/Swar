@@ -13,7 +13,7 @@ import {
   MOCK_ENTRIES, 
   MOCK_SEASONS 
 } from './mockData';
-import { tokenStorage } from '../../lib/api';
+import { tokenStorage, apiUrl } from '../../lib/api';
 
 /**
  * Use live Node/Express backend at /api/stage with automatic graceful fallback.
@@ -86,7 +86,7 @@ export const stageService = {
     if (filters?.instrument && filters.instrument !== 'All Instruments' && filters.instrument !== 'ALL') params.append('instrument', filters.instrument);
 
     const query = params.toString();
-    const res = await fetch(`/api/challenges${query ? `?${query}` : ''}`, {
+    const res = await fetch(apiUrl(`/api/challenges${query ? `?${query}` : ''}`), {
       credentials: 'include',
       headers: getAuthHeader(),
       cache: 'no-store'
@@ -104,7 +104,7 @@ export const stageService = {
    * GET /api/challenges/:id
    */
   async getChallengeById(id: string): Promise<{ challenge: Challenge; entries: Entry[] } | null> {
-    const res = await fetch(`/api/challenges/${id}`, {
+    const res = await fetch(apiUrl(`/api/challenges/${id}`), {
       credentials: 'include',
       headers: getAuthHeader(),
       cache: 'no-store'
@@ -139,8 +139,9 @@ export const stageService = {
   ): Promise<Entry> {
     if (!USE_MOCK_STAGE) {
       try {
-        const res = await fetch(`/api/stage/challenges/${challengeId}/entries`, {
+        const res = await fetch(apiUrl(`/api/stage/challenges/${challengeId}/entries`), {
           method: 'POST',
+          credentials: 'include',
           headers: {
             'Content-Type': 'application/json',
             ...getAuthHeader()
@@ -192,8 +193,9 @@ export const stageService = {
   async voteEntry(entryId: string): Promise<{ success: boolean; votesCount: number }> {
     if (!USE_MOCK_STAGE) {
       try {
-        const res = await fetch(`/api/stage/entries/${entryId}/vote`, {
+        const res = await fetch(apiUrl(`/api/stage/entries/${entryId}/vote`), {
           method: 'POST',
+          credentials: 'include',
           headers: {
             'Content-Type': 'application/json',
             ...getAuthHeader()
@@ -222,7 +224,7 @@ export const stageService = {
    * GET /api/contests
    */
   async getContests(status?: string): Promise<{ contests: Contest[] }> {
-    const res = await fetch(`/api/contests${status && status !== 'ALL' ? `?status=${status}` : ''}`, {
+    const res = await fetch(apiUrl(`/api/contests${status && status !== 'ALL' ? `?status=${status}` : ''}`), {
       credentials: 'include',
       headers: getAuthHeader(),
       cache: 'no-store'
@@ -240,7 +242,7 @@ export const stageService = {
    * GET /api/contests/:id
    */
   async getContestById(id: string): Promise<Contest | null> {
-    const res = await fetch(`/api/contests/${id}`, {
+    const res = await fetch(apiUrl(`/api/contests/${id}`), {
       credentials: 'include',
       headers: getAuthHeader(),
       cache: 'no-store'
@@ -272,7 +274,7 @@ export const stageService = {
     if (!USE_MOCK_STAGE) {
       try {
         const query = new URLSearchParams(params as any).toString();
-        const res = await fetch(`/api/stage/leaderboard?${query}`);
+        const res = await fetch(apiUrl(`/api/stage/leaderboard?${query}`), { credentials: 'include' });
         if (res.ok) {
           const data = await res.json();
           const mappedRows: LeaderboardRow[] = (data.rows || []).map((r: any) => ({
@@ -352,7 +354,8 @@ export const stageService = {
   async getMyEntries(): Promise<Entry[]> {
     if (!USE_MOCK_STAGE) {
       try {
-        const res = await fetch(`/api/stage/entries/my`, {
+        const res = await fetch(apiUrl(`/api/stage/entries/my`), {
+          credentials: 'include',
           headers: getAuthHeader()
         });
         if (res.ok) {
@@ -372,7 +375,7 @@ export const stageService = {
   // =========================================================================
 
   async createChallenge(data: Partial<Challenge>): Promise<{ challenge: Challenge }> {
-    const res = await fetch('/api/challenges', {
+    const res = await fetch(apiUrl('/api/challenges'), {
       method: 'POST',
       credentials: 'include',
       headers: {
@@ -393,7 +396,7 @@ export const stageService = {
   },
 
   async publishChallenge(id: string): Promise<{ challenge: Challenge }> {
-    const res = await fetch(`/api/challenges/${id}/publish`, {
+    const res = await fetch(apiUrl(`/api/challenges/${id}/publish`), {
       method: 'POST',
       credentials: 'include',
       headers: {
@@ -413,7 +416,7 @@ export const stageService = {
   },
 
   async updateChallenge(id: string, data: Partial<Challenge>): Promise<{ challenge: Challenge }> {
-    const res = await fetch(`/api/challenges/${id}`, {
+    const res = await fetch(apiUrl(`/api/challenges/${id}`), {
       method: 'PUT',
       credentials: 'include',
       headers: {
@@ -434,7 +437,7 @@ export const stageService = {
   },
 
   async deleteChallenge(id: string): Promise<void> {
-    const res = await fetch(`/api/challenges/${id}`, {
+    const res = await fetch(apiUrl(`/api/challenges/${id}`), {
       method: 'DELETE',
       credentials: 'include',
       headers: getAuthHeader()
@@ -449,7 +452,7 @@ export const stageService = {
   },
 
   async updateChallengeStatus(id: string, status: ChallengeStatus): Promise<Challenge> {
-    const res = await fetch(`/api/challenges/${id}/status`, {
+    const res = await fetch(apiUrl(`/api/challenges/${id}/status`), {
       method: 'POST',
       credentials: 'include',
       headers: {
@@ -470,7 +473,7 @@ export const stageService = {
   },
 
   async announceChallengeWinners(id: string, winners: any[]): Promise<Challenge> {
-    const res = await fetch(`/api/challenges/${id}/winners`, {
+    const res = await fetch(apiUrl(`/api/challenges/${id}/winners`), {
       method: 'POST',
       credentials: 'include',
       headers: {
@@ -491,7 +494,7 @@ export const stageService = {
   },
 
   async createContest(data: Partial<Contest>): Promise<{ contest: Contest }> {
-    const res = await fetch('/api/contests', {
+    const res = await fetch(apiUrl('/api/contests'), {
       method: 'POST',
       credentials: 'include',
       headers: {
@@ -512,7 +515,7 @@ export const stageService = {
   },
 
   async updateContest(id: string, data: Partial<Contest>): Promise<{ contest: Contest }> {
-    const res = await fetch(`/api/contests/${id}`, {
+    const res = await fetch(apiUrl(`/api/contests/${id}`), {
       method: 'PUT',
       credentials: 'include',
       headers: {
@@ -533,7 +536,7 @@ export const stageService = {
   },
 
   async deleteContest(id: string): Promise<void> {
-    const res = await fetch(`/api/contests/${id}`, {
+    const res = await fetch(apiUrl(`/api/contests/${id}`), {
       method: 'DELETE',
       credentials: 'include',
       headers: getAuthHeader()

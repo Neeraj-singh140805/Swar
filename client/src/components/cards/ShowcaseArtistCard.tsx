@@ -78,7 +78,7 @@ export const ShowcaseArtistCard: React.FC<ShowcaseArtistCardProps> = ({
     return profile.portfolio?.find(p => p.type === 'AUDIO' && p.url);
   }, [profile.portfolio]);
 
-  const hasRealAudio = Boolean(featuredTrack?.url && (featuredTrack.url.startsWith('http') || featuredTrack.url.startsWith('/uploads') || featuredTrack.url.startsWith('data:audio')));
+  const hasRealAudio = Boolean(featuredTrack?.url && (featuredTrack.url.startsWith('http') || featuredTrack.url.startsWith('/uploads') || featuredTrack.url.startsWith('/api/uploads') || featuredTrack.url.startsWith('data:audio')));
 
   const isCurrentPlaying = activeTrackId === profile.id && isStemPlaying;
 
@@ -122,7 +122,7 @@ export const ShowcaseArtistCard: React.FC<ShowcaseArtistCardProps> = ({
     if (isCurrentPlaying) {
       stopStem();
     } else {
-      const audioUrl = featuredTrack?.url && (featuredTrack.url.startsWith('http') || featuredTrack.url.startsWith('/uploads')) ? featuredTrack.url : undefined;
+      const audioUrl = featuredTrack?.url && (featuredTrack.url.startsWith('http') || featuredTrack.url.startsWith('/uploads') || featuredTrack.url.startsWith('/api/uploads')) ? featuredTrack.url : undefined;
       if (!audioUrl) return;
       playStem(profile.id, audioUrl, featuredTrack?.audioKey, 30);
     }

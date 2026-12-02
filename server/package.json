@@ -5,7 +5,7 @@
   "main": "src/server.ts",
   "scripts": {
     "dev": "tsx watch src/server.ts",
-    "build": "tsc",
+    "build": "prisma generate --schema=src/db/schema.prisma && tsc",
     "start": "tsx src/server.ts",
     "test:phase1": "tsx src/test-phase1-persistence.ts",
     "test:real-data": "tsx src/test-real-data.ts",

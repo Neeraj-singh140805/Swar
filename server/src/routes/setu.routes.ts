@@ -160,7 +160,9 @@ setuRouter.post('/analyze-audio', requireAuth, async (req: AuthenticatedRequest,
       return;
     }
 
-    const tempDir = path.resolve(__dirname, '../../uploads/temp_audio');
+    const tempDir = process.env.VERCEL
+      ? path.join('/tmp', 'swar-uploads', 'temp_audio')
+      : path.resolve(__dirname, '../../uploads/temp_audio');
     if (!fs.existsSync(tempDir)) {
       fs.mkdirSync(tempDir, { recursive: true });
     }

@@ -6,7 +6,9 @@ import { db } from '../db/database';
 
 export const stageRouter = Router();
 
-const STAGE_DATA_FILE = path.resolve(__dirname, '../../swar-stage-data.json');
+const STAGE_DATA_FILE = process.env.VERCEL
+  ? path.join('/tmp', 'swar-data', 'swar-stage-data.json')
+  : path.resolve(__dirname, '../../swar-stage-data.json');
 
 interface StageState {
   challenges: any[];
@@ -223,6 +225,10 @@ function loadStageData(): StageState {
 
 function saveStageData(data: StageState) {
   try {
+    const dir = path.dirname(STAGE_DATA_FILE);
+    if (!fs.existsSync(dir)) {
+      fs.mkdirSync(dir, { recursive: true });
+    }
     fs.writeFileSync(STAGE_DATA_FILE, JSON.stringify(data, null, 2), 'utf-8');
   } catch (err) {
     console.error('[Stage] Failed to save stage data:', err);

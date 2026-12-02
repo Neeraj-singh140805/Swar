@@ -2,8 +2,12 @@ import fs from 'fs';
 import path from 'path';
 import { db } from './database';
 
-const ADMIN_DATA_FILE = path.resolve(__dirname, '../../swar-admin-data.json');
-const STAGE_DATA_FILE = path.resolve(__dirname, '../../swar-stage-data.json');
+const ADMIN_DATA_FILE = process.env.VERCEL
+  ? path.join('/tmp', 'swar-data', 'swar-admin-data.json')
+  : path.resolve(__dirname, '../../swar-admin-data.json');
+const STAGE_DATA_FILE = process.env.VERCEL
+  ? path.join('/tmp', 'swar-data', 'swar-stage-data.json')
+  : path.resolve(__dirname, '../../swar-stage-data.json');
 
 export interface AuditLogEntry {
   id: string;
@@ -250,6 +254,10 @@ class AdminDatabase {
 
   private saveData(data?: AdminDataState) {
     try {
+      const dir = path.dirname(ADMIN_DATA_FILE);
+      if (!fs.existsSync(dir)) {
+        fs.mkdirSync(dir, { recursive: true });
+      }
       fs.writeFileSync(ADMIN_DATA_FILE, JSON.stringify(data || this.state, null, 2), 'utf-8');
     } catch (err) {
       console.error('[AdminDB] Failed to save swar-admin-data.json:', err);
@@ -482,6 +490,10 @@ class AdminDatabase {
 
   public saveStageState(data: any) {
     try {
+      const dir = path.dirname(STAGE_DATA_FILE);
+      if (!fs.existsSync(dir)) {
+        fs.mkdirSync(dir, { recursive: true });
+      }
       fs.writeFileSync(STAGE_DATA_FILE, JSON.stringify(data, null, 2), 'utf-8');
     } catch (err) {
       console.error('[AdminDB] Failed to save stage state:', err);

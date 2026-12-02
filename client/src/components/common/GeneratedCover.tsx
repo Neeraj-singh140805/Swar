@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 
 export const GeneratedChallengeCover: React.FC<{ title: string; genre?: string; coverUrl?: string }> = ({ title, coverUrl }) => {
-  const isCustomUpload = coverUrl && (coverUrl.startsWith('/uploads/') || coverUrl.startsWith('data:audio') || coverUrl.startsWith('blob:') || coverUrl.startsWith('http'));
+  const isCustomUpload = coverUrl && (coverUrl.startsWith('/uploads/') || coverUrl.startsWith('/api/uploads/') || coverUrl.startsWith('data:audio') || coverUrl.startsWith('blob:') || coverUrl.startsWith('http'));
   const [imgError, setImgError] = useState(!isCustomUpload);
 
   if (isCustomUpload && !imgError) {

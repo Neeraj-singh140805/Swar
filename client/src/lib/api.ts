@@ -26,6 +26,20 @@ const TOKEN_KEY = 'swar_auth_token';
 const CURRENT_USER_KEY = 'swar_current_user';
 const ADMIN_TOKEN_KEY = 'swar_admin_token';
 
+/**
+ * In production (and Vite dev proxy), defaults to '' so requests go to same-origin /api/*.
+ * An explicit VITE_API_BASE_URL may override this when hosting frontend and backend separately.
+ */
+export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
+
+export function apiUrl(endpoint: string): string {
+  if (endpoint.startsWith('http://') || endpoint.startsWith('https://')) {
+    return endpoint;
+  }
+  const normalizedPath = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
+  return `${API_BASE_URL}${normalizedPath}`;
+}
+
 export const tokenStorage = {
   get: () => localStorage.getItem(TOKEN_KEY),
   set: (token: string) => localStorage.setItem(TOKEN_KEY, token),
@@ -67,7 +81,7 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
     headers['x-admin-token'] = adminToken;
   }
 
-  const response = await fetch(endpoint, {
+  const response = await fetch(apiUrl(endpoint), {
     credentials: 'include',
     ...options,
     headers
@@ -405,8 +419,9 @@ export const api = {
 
   adminExportCsv: (type: 'users' | 'challenges' | 'entries' | 'reports' | 'audit') => {
     const adminToken = tokenStorage.getAdminToken();
-    const url = `/api/admin/export/${type}`;
+    const url = apiUrl(`/api/admin/export/${type}`);
     fetch(url, {
+      credentials: 'include',
       headers: adminToken ? { 'x-admin-token': adminToken } : {}
     })
       .then(r => r.blob())

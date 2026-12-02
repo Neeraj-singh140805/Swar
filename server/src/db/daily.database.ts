@@ -26,7 +26,9 @@ interface DailyDataState {
   settings: DailySettings;
 }
 
-const DAILY_DATA_PATH = path.resolve(__dirname, '../../swar-daily-data.json');
+const DAILY_DATA_PATH = process.env.VERCEL
+  ? path.join('/tmp', 'swar-data', 'swar-daily-data.json')
+  : path.resolve(__dirname, '../../swar-daily-data.json');
 
 export class DailyDatabase {
   private state: DailyDataState;
@@ -77,6 +79,10 @@ export class DailyDatabase {
 
   private saveState(): void {
     try {
+      const dir = path.dirname(DAILY_DATA_PATH);
+      if (!fs.existsSync(dir)) {
+        fs.mkdirSync(dir, { recursive: true });
+      }
       fs.writeFileSync(DAILY_DATA_PATH, JSON.stringify(this.state, null, 2), 'utf-8');
     } catch (err) {
       console.error('[DailyDatabase] Error saving swar-daily-data.json:', err);

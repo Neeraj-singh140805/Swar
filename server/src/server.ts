@@ -28,6 +28,9 @@ import { MatcherService } from './services/matcher.service';
 
 const app = express();
 const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 5001;
+const isVercel = Boolean(process.env.VERCEL);
+
+app.set('trust proxy', 1);
 
 // Standard Security Headers
 app.use(helmet({
@@ -60,10 +63,17 @@ app.use((req, res, next) => {
 });
 
 // Static files for uploaded audio/avatars
-const uploadsDir = path.join(__dirname, '../uploads');
-if (!fs.existsSync(uploadsDir)) {
-  fs.mkdirSync(uploadsDir, { recursive: true });
+const uploadsDir = isVercel
+  ? path.join('/tmp', 'swar-uploads')
+  : path.join(__dirname, '../uploads');
+try {
+  if (!fs.existsSync(uploadsDir)) {
+    fs.mkdirSync(uploadsDir, { recursive: true });
+  }
+} catch (err) {
+  console.warn('[Server] Could not initialize uploads directory:', err);
 }
+app.use('/api/uploads', express.static(uploadsDir));
 app.use('/uploads', express.static(uploadsDir));
 
 // Healthcheck
@@ -101,7 +111,7 @@ const possibleClientDistPaths = [
 ];
 const clientDistPath = possibleClientDistPaths.find(p => fs.existsSync(p));
 
-if (clientDistPath) {
+if (clientDistPath && !isVercel) {
   console.log(`📦 Serving static frontend bundle from: ${clientDistPath}`);
   app.use(express.static(clientDistPath));
   app.get('*', (req: Request, res: Response) => {
@@ -116,8 +126,8 @@ app.use('/api/*', (req: Request, res: Response) => {
   res.status(404).json({ success: false, message: `API route ${req.method} ${req.path} not found` });
 });
 
-// Start listening
-if (process.env.NODE_ENV !== 'test') {
+// Start listening only outside test and serverless environments
+if (process.env.NODE_ENV !== 'test' && !isVercel) {
   app.listen(PORT, () => {
     console.log(`====================================================`);
     console.log(`🎶 SWAR Backend API Server running on port ${PORT}`);

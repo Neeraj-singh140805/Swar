@@ -27,7 +27,7 @@ const GENRE_OPTIONS = ['All Genres', 'Hindustani Classical', 'Carnatic', 'Sufi F
 const INSTRUMENT_OPTIONS = ['All Instruments', 'Singers & Vocalists', 'Tabla & Percussion', 'Violin & Strings', 'Sarod & Sitar', 'Music Production'];
 
 const GeneratedChallengeCover: React.FC<{ title: string; genre: string; coverUrl?: string }> = ({ title, coverUrl }) => {
-  const isCustomUpload = coverUrl && (coverUrl.startsWith('/uploads/') || coverUrl.startsWith('data:audio') || coverUrl.startsWith('blob:'));
+  const isCustomUpload = coverUrl && (coverUrl.startsWith('/uploads/') || coverUrl.startsWith('/api/uploads/') || coverUrl.startsWith('data:audio') || coverUrl.startsWith('blob:'));
   const [imgError, setImgError] = useState(!isCustomUpload);
 
   if (isCustomUpload && !imgError) {

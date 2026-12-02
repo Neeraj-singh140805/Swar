@@ -96,7 +96,7 @@ export const ArtistCard: React.FC<ArtistCardProps> = ({ profile, onUpdate }) => 
 
   // Only pick real, authentic audio tracks with a valid URL
   const featuredTrack = profile.portfolio?.find(p => p.type === 'AUDIO' && p.url);
-  const hasRealAudio = Boolean(featuredTrack?.url && (featuredTrack.url.startsWith('http') || featuredTrack.url.startsWith('/uploads') || featuredTrack.url.startsWith('data:audio')));
+  const hasRealAudio = Boolean(featuredTrack?.url && (featuredTrack.url.startsWith('http') || featuredTrack.url.startsWith('/uploads') || featuredTrack.url.startsWith('/api/uploads') || featuredTrack.url.startsWith('data:audio')));
   const genreTheme = getGenreTheme(profile.genres, profile.primaryProfession);
 
   // Check if coverUrl is custom (and not the generic stock mic photo)
