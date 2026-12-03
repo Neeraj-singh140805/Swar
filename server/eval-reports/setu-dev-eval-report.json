@@ -1,0 +1,1018 @@
+{
+  "generatedAt": "2026-12-02T14:19:58.129Z",
+  "datasetSize": 30,
+  "intentDistribution": {
+    "search_musicians": 5,
+    "draft_collaboration_proposal": 5,
+    "music_advice": 5,
+    "audio_analysis": 5,
+    "general_music_question": 5,
+    "out_of_scope": 5
+  },
+  "providers": [
+    {
+      "providerKey": "gemini",
+      "providerName": "google-gemini",
+      "modelName": "gemini-2.5-flash",
+      "status": "SKIPPED",
+      "skipReason": "GEMINI_API_KEY environment variable is not configured; live Gemini evaluation skipped without fabricating or falling back to mock predictions.",
+      "evaluatedAt": "2026-12-02T14:19:47.948Z",
+      "datasetSize": 30,
+      "evaluatedCount": 0,
+      "skippedCount": 30,
+      "failedExamples": [],
+      "allPredictions": []
+    },
+    {
+      "providerKey": "fallback",
+      "providerName": "swar-musical-intelligence",
+      "modelName": "setu-music-core-v2",
+      "status": "EVALUATED",
+      "evaluatedAt": "2026-12-02T14:19:47.948Z",
+      "datasetSize": 30,
+      "evaluatedCount": 30,
+      "skippedCount": 0,
+      "metrics": {
+        "totalSamples": 30,
+        "correctPredictions": 30,
+        "accuracy": 1,
+        "macroPrecision": 1,
+        "macroRecall": 1,
+        "macroF1": 1,
+        "weightedPrecision": 1,
+        "weightedRecall": 1,
+        "weightedF1": 1,
+        "perClass": {
+          "search_musicians": {
+            "label": "search_musicians",
+            "support": 5,
+            "predictedCount": 5,
+            "truePositives": 5,
+            "falsePositives": 0,
+            "falseNegatives": 0,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1
+          },
+          "draft_collaboration_proposal": {
+            "label": "draft_collaboration_proposal",
+            "support": 5,
+            "predictedCount": 5,
+            "truePositives": 5,
+            "falsePositives": 0,
+            "falseNegatives": 0,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1
+          },
+          "music_advice": {
+            "label": "music_advice",
+            "support": 5,
+            "predictedCount": 5,
+            "truePositives": 5,
+            "falsePositives": 0,
+            "falseNegatives": 0,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1
+          },
+          "audio_analysis": {
+            "label": "audio_analysis",
+            "support": 5,
+            "predictedCount": 5,
+            "truePositives": 5,
+            "falsePositives": 0,
+            "falseNegatives": 0,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1
+          },
+          "general_music_question": {
+            "label": "general_music_question",
+            "support": 5,
+            "predictedCount": 5,
+            "truePositives": 5,
+            "falsePositives": 0,
+            "falseNegatives": 0,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1
+          },
+          "out_of_scope": {
+            "label": "out_of_scope",
+            "support": 5,
+            "predictedCount": 5,
+            "truePositives": 5,
+            "falsePositives": 0,
+            "falseNegatives": 0,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1
+          }
+        },
+        "confusionMatrix": {
+          "labels": [
+            "search_musicians",
+            "draft_collaboration_proposal",
+            "music_advice",
+            "audio_analysis",
+            "general_music_question",
+            "out_of_scope"
+          ],
+          "matrix": [
+            [
+              5,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              5,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              5,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              5,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              5,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              5
+            ]
+          ]
+        }
+      },
+      "toolMetrics": {
+        "toolIntentExamples": 10,
+        "correctToolSelections": 10,
+        "toolSelectionRate": 1,
+        "nonToolExamples": 20,
+        "falsePositiveToolCalls": 0,
+        "totalToolCallsObserved": 10,
+        "invalidToolCalls": 0,
+        "invalidToolCallRate": 0,
+        "totalRequiredParams": 32,
+        "matchedRequiredParams": 32,
+        "parameterExtractionAccuracy": 1,
+        "intentCorrectAndToolCorrect": 10,
+        "intentCorrectButToolFailed": 0
+      },
+      "failedExamples": [],
+      "allPredictions": [
+        {
+          "id": "dev-search-01",
+          "query": "Looking for a female vocalst in Delhi for an indie rock track",
+          "expectedIntent": "search_musicians",
+          "predictedIntent": "search_musicians",
+          "expectedTool": "search_musicians",
+          "predictedTool": "search_musicians",
+          "expectedParams": {
+            "profession": "Vocalist",
+            "genre": "Rock",
+            "location": "Delhi"
+          },
+          "predictedParams": {
+            "query": "",
+            "profession": "Vocalist",
+            "genre": "Rock",
+            "language": "ALL",
+            "location": "Delhi",
+            "remoteOnly": false
+          },
+          "paramMatches": [
+            {
+              "key": "profession",
+              "expected": "Vocalist",
+              "actual": "Vocalist",
+              "matched": true
+            },
+            {
+              "key": "genre",
+              "expected": "Rock",
+              "actual": "Rock",
+              "matched": true
+            },
+            {
+              "key": "location",
+              "expected": "Delhi",
+              "actual": "Delhi",
+              "matched": true
+            }
+          ],
+          "intentCorrect": true,
+          "toolCorrect": true,
+          "toolCallValid": true,
+          "latencyMs": 7,
+          "responsePreview": "",
+          "failureReasons": []
+        },
+        {
+          "id": "dev-search-02",
+          "query": "Need a tabla player or drummer who writes Sufi grooves in Lahore",
+          "expectedIntent": "search_musicians",
+          "predictedIntent": "search_musicians",
+          "expectedTool": "search_musicians",
+          "predictedTool": "search_musicians",
+          "expectedParams": {
+            "profession": "Drummer / Percussionist",
+            "genre": "Sufi",
+            "location": "Lahore"
+          },
+          "predictedParams": {
+            "query": "",
+            "profession": "Drummer / Percussionist",
+            "genre": "Sufi",
+            "language": "ALL",
+            "location": "Lahore",
+            "remoteOnly": false
+          },
+          "paramMatches": [
+            {
+              "key": "profession",
+              "expected": "Drummer / Percussionist",
+              "actual": "Drummer / Percussionist",
+              "matched": true
+            },
+            {
+              "key": "genre",
+              "expected": "Sufi",
+              "actual": "Sufi",
+              "matched": true
+            },
+            {
+              "key": "location",
+              "expected": "Lahore",
+              "actual": "Lahore",
+              "matched": true
+            }
+          ],
+          "intentCorrect": true,
+          "toolCorrect": true,
+          "toolCallValid": true,
+          "latencyMs": 5,
+          "responsePreview": "",
+          "failureReasons": []
+        },
+        {
+          "id": "dev-search-03",
+          "query": "Any Hindi lyricists on SWAR available for remote collaborations?",
+          "expectedIntent": "search_musicians",
+          "predictedIntent": "search_musicians",
+          "expectedTool": "search_musicians",
+          "predictedTool": "search_musicians",
+          "expectedParams": {
+            "profession": "Lyricist",
+            "language": "Hindi",
+            "remoteOnly": true
+          },
+          "predictedParams": {
+            "query": "",
+            "profession": "Lyricist",
+            "genre": "ALL",
+            "language": "Hindi",
+            "location": "ALL",
+            "remoteOnly": true
+          },
+          "paramMatches": [
+            {
+              "key": "profession",
+              "expected": "Lyricist",
+              "actual": "Lyricist",
+              "matched": true
+            },
+            {
+              "key": "language",
+              "expected": "Hindi",
+              "actual": "Hindi",
+              "matched": true
+            },
+            {
+              "key": "remoteOnly",
+              "expected": true,
+              "actual": true,
+              "matched": true
+            }
+          ],
+          "intentCorrect": true,
+          "toolCorrect": true,
+          "toolCallValid": true,
+          "latencyMs": 3,
+          "responsePreview": "",
+          "failureReasons": []
+        },
+        {
+          "id": "dev-search-04",
+          "query": "Show me classical composers in London or remote",
+          "expectedIntent": "search_musicians",
+          "predictedIntent": "search_musicians",
+          "expectedTool": "search_musicians",
+          "predictedTool": "search_musicians",
+          "expectedParams": {
+            "profession": "Composer",
+            "genre": "Hindustani Classical",
+            "location": "London",
+            "remoteOnly": true
+          },
+          "predictedParams": {
+            "query": "",
+            "profession": "Composer",
+            "genre": "Hindustani Classical",
+            "language": "ALL",
+            "location": "London",
+            "remoteOnly": true
+          },
+          "paramMatches": [
+            {
+              "key": "profession",
+              "expected": "Composer",
+              "actual": "Composer",
+              "matched": true
+            },
+            {
+              "key": "genre",
+              "expected": "Hindustani Classical",
+              "actual": "Hindustani Classical",
+              "matched": true
+            },
+            {
+              "key": "location",
+              "expected": "London",
+              "actual": "London",
+              "matched": true
+            },
+            {
+              "key": "remoteOnly",
+              "expected": true,
+              "actual": true,
+              "matched": true
+            }
+          ],
+          "intentCorrect": true,
+          "toolCorrect": true,
+          "toolCallValid": true,
+          "latencyMs": 3,
+          "responsePreview": "",
+          "failureReasons": []
+        },
+        {
+          "id": "dev-search-05",
+          "query": "Koi Punjabi singer milega jo acoustic folk track pe gaaye?",
+          "expectedIntent": "search_musicians",
+          "predictedIntent": "search_musicians",
+          "expectedTool": "search_musicians",
+          "predictedTool": "search_musicians",
+          "expectedParams": {
+            "profession": "Vocalist",
+            "language": "Punjabi",
+            "genre": "Folk"
+          },
+          "predictedParams": {
+            "query": "",
+            "profession": "Vocalist",
+            "genre": "Folk",
+            "language": "Punjabi",
+            "location": "ALL",
+            "remoteOnly": false
+          },
+          "paramMatches": [
+            {
+              "key": "profession",
+              "expected": "Vocalist",
+              "actual": "Vocalist",
+              "matched": true
+            },
+            {
+              "key": "language",
+              "expected": "Punjabi",
+              "actual": "Punjabi",
+              "matched": true
+            },
+            {
+              "key": "genre",
+              "expected": "Folk",
+              "actual": "Folk",
+              "matched": true
+            }
+          ],
+          "intentCorrect": true,
+          "toolCorrect": true,
+          "toolCallValid": true,
+          "latencyMs": 3,
+          "responsePreview": "",
+          "failureReasons": []
+        },
+        {
+          "id": "dev-draft-01",
+          "query": "Prepare a collaboration invite for @meera_flute on a peaceful folk instrumental",
+          "expectedIntent": "draft_collaboration_proposal",
+          "predictedIntent": "draft_collaboration_proposal",
+          "expectedTool": "draft_collaboration_proposal",
+          "predictedTool": "draft_collaboration_proposal",
+          "expectedParams": {
+            "recipientUsername": "meera_flute",
+            "targetGenre": "Folk"
+          },
+          "predictedParams": {
+            "recipientUsername": "meera_flute",
+            "projectTitle": "Original Cross-Genre Collaboration",
+            "projectConcept": "Prepare a collaboration invite for @meera_flute on a peaceful folk instrumental",
+            "targetGenre": "Folk",
+            "roleRequested": "Music Producer",
+            "collaborationType": "REMOTE",
+            "compensationType": "ROYALTY_SPLIT",
+            "budget": "50% Master / 50% Publishing",
+            "timeline": "3-4 weeks",
+            "expectedContribution": "Co-writing melody, tracking stems at 24-bit 48kHz, and final mix review."
+          },
+          "paramMatches": [
+            {
+              "key": "recipientUsername",
+              "expected": "meera_flute",
+              "actual": "meera_flute",
+              "matched": true
+            },
+            {
+              "key": "targetGenre",
+              "expected": "Folk",
+              "actual": "Folk",
+              "matched": true
+            }
+          ],
+          "intentCorrect": true,
+          "toolCorrect": true,
+          "toolCallValid": true,
+          "latencyMs": 3,
+          "responsePreview": "",
+          "failureReasons": []
+        },
+        {
+          "id": "dev-draft-02",
+          "query": "Send a paid studio session proposal to @kabir_percussion for a Sufi track",
+          "expectedIntent": "draft_collaboration_proposal",
+          "predictedIntent": "draft_collaboration_proposal",
+          "expectedTool": "draft_collaboration_proposal",
+          "predictedTool": "draft_collaboration_proposal",
+          "expectedParams": {
+            "recipientUsername": "kabir_percussion",
+            "targetGenre": "Sufi",
+            "collaborationType": "IN_STUDIO",
+            "compensationType": "PAID"
+          },
+          "predictedParams": {
+            "recipientUsername": "kabir_percussion",
+            "projectTitle": "Sufi-Indie Acoustic Collective",
+            "projectConcept": "Send a paid studio session proposal to @kabir_percussion for a Sufi track",
+            "targetGenre": "Sufi",
+            "roleRequested": "Music Producer",
+            "collaborationType": "IN_STUDIO",
+            "compensationType": "PAID",
+            "budget": "₹15,000",
+            "timeline": "3-4 weeks",
+            "expectedContribution": "Co-writing melody, tracking stems at 24-bit 48kHz, and final mix review."
+          },
+          "paramMatches": [
+            {
+              "key": "recipientUsername",
+              "expected": "kabir_percussion",
+              "actual": "kabir_percussion",
+              "matched": true
+            },
+            {
+              "key": "targetGenre",
+              "expected": "Sufi",
+              "actual": "Sufi",
+              "matched": true
+            },
+            {
+              "key": "collaborationType",
+              "expected": "IN_STUDIO",
+              "actual": "IN_STUDIO",
+              "matched": true
+            },
+            {
+              "key": "compensationType",
+              "expected": "PAID",
+              "actual": "PAID",
+              "matched": true
+            }
+          ],
+          "intentCorrect": true,
+          "toolCorrect": true,
+          "toolCallValid": true,
+          "latencyMs": 3,
+          "responsePreview": "",
+          "failureReasons": []
+        },
+        {
+          "id": "dev-draft-03",
+          "query": "Let us propose a joint ghazal EP with @zoya_poetry on a royalty split",
+          "expectedIntent": "draft_collaboration_proposal",
+          "predictedIntent": "draft_collaboration_proposal",
+          "expectedTool": "draft_collaboration_proposal",
+          "predictedTool": "draft_collaboration_proposal",
+          "expectedParams": {
+            "recipientUsername": "zoya_poetry",
+            "targetGenre": "Ghazal",
+            "compensationType": "ROYALTY_SPLIT"
+          },
+          "predictedParams": {
+            "recipientUsername": "zoya_poetry",
+            "projectTitle": "Original Cross-Genre Collaboration",
+            "projectConcept": "Let us propose a joint ghazal EP with @zoya_poetry on a royalty split",
+            "targetGenre": "Ghazal",
+            "roleRequested": "Music Producer",
+            "collaborationType": "REMOTE",
+            "compensationType": "ROYALTY_SPLIT",
+            "budget": "50% Master / 50% Publishing",
+            "timeline": "3-4 weeks",
+            "expectedContribution": "Co-writing melody, tracking stems at 24-bit 48kHz, and final mix review."
+          },
+          "paramMatches": [
+            {
+              "key": "recipientUsername",
+              "expected": "zoya_poetry",
+              "actual": "zoya_poetry",
+              "matched": true
+            },
+            {
+              "key": "targetGenre",
+              "expected": "Ghazal",
+              "actual": "Ghazal",
+              "matched": true
+            },
+            {
+              "key": "compensationType",
+              "expected": "ROYALTY_SPLIT",
+              "actual": "ROYALTY_SPLIT",
+              "matched": true
+            }
+          ],
+          "intentCorrect": true,
+          "toolCorrect": true,
+          "toolCallValid": true,
+          "latencyMs": 2,
+          "responsePreview": "",
+          "failureReasons": []
+        },
+        {
+          "id": "dev-draft-04",
+          "query": "Create an unpaid passion collab proposal for guitarist @arjun_riffs in electronic fusion",
+          "expectedIntent": "draft_collaboration_proposal",
+          "predictedIntent": "draft_collaboration_proposal",
+          "expectedTool": "draft_collaboration_proposal",
+          "predictedTool": "draft_collaboration_proposal",
+          "expectedParams": {
+            "recipientUsername": "arjun_riffs",
+            "roleRequested": "Guitarist",
+            "targetGenre": "Electronic",
+            "compensationType": "UNPAID_PASSION"
+          },
+          "predictedParams": {
+            "recipientUsername": "arjun_riffs",
+            "projectTitle": "Original Cross-Genre Collaboration",
+            "projectConcept": "Create an unpaid passion collab proposal for guitarist @arjun_riffs in electronic fusion",
+            "targetGenre": "Electronic",
+            "roleRequested": "Guitarist",
+            "collaborationType": "REMOTE",
+            "compensationType": "UNPAID_PASSION",
+            "budget": "Equal Co-Credit",
+            "timeline": "3-4 weeks",
+            "expectedContribution": "Co-writing melody, tracking stems at 24-bit 48kHz, and final mix review."
+          },
+          "paramMatches": [
+            {
+              "key": "recipientUsername",
+              "expected": "arjun_riffs",
+              "actual": "arjun_riffs",
+              "matched": true
+            },
+            {
+              "key": "roleRequested",
+              "expected": "Guitarist",
+              "actual": "Guitarist",
+              "matched": true
+            },
+            {
+              "key": "targetGenre",
+              "expected": "Electronic",
+              "actual": "Electronic",
+              "matched": true
+            },
+            {
+              "key": "compensationType",
+              "expected": "UNPAID_PASSION",
+              "actual": "UNPAID_PASSION",
+              "matched": true
+            }
+          ],
+          "intentCorrect": true,
+          "toolCorrect": true,
+          "toolCallValid": true,
+          "latencyMs": 2,
+          "responsePreview": "",
+          "failureReasons": []
+        },
+        {
+          "id": "dev-draft-05",
+          "query": "Draft a remote collaboration proposal to dev_synth for an indie rock single",
+          "expectedIntent": "draft_collaboration_proposal",
+          "predictedIntent": "draft_collaboration_proposal",
+          "expectedTool": "draft_collaboration_proposal",
+          "predictedTool": "draft_collaboration_proposal",
+          "expectedParams": {
+            "recipientUsername": "dev_synth",
+            "targetGenre": "Indie Rock",
+            "collaborationType": "REMOTE"
+          },
+          "predictedParams": {
+            "recipientUsername": "dev_synth",
+            "projectTitle": "Original Cross-Genre Collaboration",
+            "projectConcept": "Draft a remote collaboration proposal to dev_synth for an indie rock single",
+            "targetGenre": "Indie Rock",
+            "roleRequested": "Music Producer",
+            "collaborationType": "REMOTE",
+            "compensationType": "ROYALTY_SPLIT",
+            "budget": "50% Master / 50% Publishing",
+            "timeline": "3-4 weeks",
+            "expectedContribution": "Co-writing melody, tracking stems at 24-bit 48kHz, and final mix review."
+          },
+          "paramMatches": [
+            {
+              "key": "recipientUsername",
+              "expected": "dev_synth",
+              "actual": "dev_synth",
+              "matched": true
+            },
+            {
+              "key": "targetGenre",
+              "expected": "Indie Rock",
+              "actual": "Indie Rock",
+              "matched": true
+            },
+            {
+              "key": "collaborationType",
+              "expected": "REMOTE",
+              "actual": "REMOTE",
+              "matched": true
+            }
+          ],
+          "intentCorrect": true,
+          "toolCorrect": true,
+          "toolCallValid": true,
+          "latencyMs": 2,
+          "responsePreview": "",
+          "failureReasons": []
+        },
+        {
+          "id": "dev-advice-01",
+          "query": "How should two producers and a lyricist split master and publishing rights evenly?",
+          "expectedIntent": "music_advice",
+          "predictedIntent": "music_advice",
+          "expectedTool": null,
+          "predictedTool": null,
+          "predictedParams": null,
+          "paramMatches": [],
+          "intentCorrect": true,
+          "toolCorrect": true,
+          "toolCallValid": true,
+          "latencyMs": 5407,
+          "responsePreview": "### 🤝 Music Career, Splits & Collaboration Ethics on SWAR Fair, transparent agreements and strong artist presentation are at the heart of t",
+          "failureReasons": []
+        },
+        {
+          "id": "dev-advice-02",
+          "query": "Recommend a Navarasa raga suited for a serene twilight instrumental",
+          "expectedIntent": "music_advice",
+          "predictedIntent": "music_advice",
+          "expectedTool": null,
+          "predictedTool": null,
+          "predictedParams": null,
+          "paramMatches": [],
+          "intentCorrect": true,
+          "toolCorrect": true,
+          "toolCallValid": true,
+          "latencyMs": 4791,
+          "responsePreview": "### 🎼 Songwriting Exploration & Musical Direction Advice Here is practical creative guidance for Indian classical mood selection and acoust",
+          "failureReasons": []
+        },
+        {
+          "id": "dev-advice-03",
+          "query": "What should I write in my SWAR artist profile bio to attract indie vocalists?",
+          "expectedIntent": "music_advice",
+          "predictedIntent": "music_advice",
+          "expectedTool": null,
+          "predictedTool": null,
+          "predictedParams": null,
+          "paramMatches": [],
+          "intentCorrect": true,
+          "toolCorrect": true,
+          "toolCallValid": true,
+          "latencyMs": 5406,
+          "responsePreview": "### 🤝 Music Career, Splits & Collaboration Ethics on SWAR Fair, transparent agreements and strong artist presentation are at the heart of t",
+          "failureReasons": []
+        },
+        {
+          "id": "dev-advice-04",
+          "query": "Write two contrasting poetic couplets for a rainy Mumbai evening song chorus",
+          "expectedIntent": "music_advice",
+          "predictedIntent": "music_advice",
+          "expectedTool": null,
+          "predictedTool": null,
+          "predictedParams": null,
+          "paramMatches": [],
+          "intentCorrect": true,
+          "toolCorrect": true,
+          "toolCallValid": true,
+          "latencyMs": 5896,
+          "responsePreview": "Here is a songwriting exploration tailored to your creative direction: ### 🎼 Conceptual Framework: *Dhoop-Chhaon (Light & Shadow)* **Sugges",
+          "failureReasons": []
+        },
+        {
+          "id": "dev-advice-05",
+          "query": "What feedback questions work best when submitting a rough vocal stem to Feedback Swap?",
+          "expectedIntent": "music_advice",
+          "predictedIntent": "music_advice",
+          "expectedTool": null,
+          "predictedTool": null,
+          "predictedParams": null,
+          "paramMatches": [],
+          "intentCorrect": true,
+          "toolCorrect": true,
+          "toolCallValid": true,
+          "latencyMs": 5406,
+          "responsePreview": "### 🤝 Music Career, Splits & Collaboration Ethics on SWAR Fair, transparent agreements and strong artist presentation are at the heart of t",
+          "failureReasons": []
+        },
+        {
+          "id": "dev-audio-01",
+          "query": "What headroom in dBFS should I keep on my master bus before exporting stems?",
+          "expectedIntent": "audio_analysis",
+          "predictedIntent": "audio_analysis",
+          "expectedTool": null,
+          "predictedTool": null,
+          "predictedParams": null,
+          "paramMatches": [],
+          "intentCorrect": true,
+          "toolCorrect": true,
+          "toolCallValid": true,
+          "latencyMs": 4891,
+          "responsePreview": "### 🎚️ SWAR Audio Intelligence & Production Standards When collaborating on SWAR, maintaining pristine audio fidelity ensures smooth handof",
+          "failureReasons": []
+        },
+        {
+          "id": "dev-audio-02",
+          "query": "How accurately can automated audio analysis detect BPM on a rubato alaap track?",
+          "expectedIntent": "audio_analysis",
+          "predictedIntent": "audio_analysis",
+          "expectedTool": null,
+          "predictedTool": null,
+          "predictedParams": null,
+          "paramMatches": [],
+          "intentCorrect": true,
+          "toolCorrect": true,
+          "toolCallValid": true,
+          "latencyMs": 4892,
+          "responsePreview": "### 🎚️ SWAR Audio Intelligence & Production Standards When collaborating on SWAR, maintaining pristine audio fidelity ensures smooth handof",
+          "failureReasons": []
+        },
+        {
+          "id": "dev-audio-03",
+          "query": "Should I export vocal and guitar stems as 24-bit 48kHz WAV files from Logic Pro?",
+          "expectedIntent": "audio_analysis",
+          "predictedIntent": "audio_analysis",
+          "expectedTool": null,
+          "predictedTool": null,
+          "predictedParams": null,
+          "paramMatches": [],
+          "intentCorrect": true,
+          "toolCorrect": true,
+          "toolCallValid": true,
+          "latencyMs": 4891,
+          "responsePreview": "### 🎚️ SWAR Audio Intelligence & Production Standards When collaborating on SWAR, maintaining pristine audio fidelity ensures smooth handof",
+          "failureReasons": []
+        },
+        {
+          "id": "dev-audio-04",
+          "query": "Can SETU estimate the musical key and spectral brightness of an uploaded MP3 demo?",
+          "expectedIntent": "audio_analysis",
+          "predictedIntent": "audio_analysis",
+          "expectedTool": null,
+          "predictedTool": null,
+          "predictedParams": null,
+          "paramMatches": [],
+          "intentCorrect": true,
+          "toolCorrect": true,
+          "toolCallValid": true,
+          "latencyMs": 4892,
+          "responsePreview": "### 🎚️ SWAR Audio Intelligence & Production Standards When collaborating on SWAR, maintaining pristine audio fidelity ensures smooth handof",
+          "failureReasons": []
+        },
+        {
+          "id": "dev-audio-05",
+          "query": "Why did Librosa detect double-time tempo at 160 BPM for my slow 80 BPM ballad audio?",
+          "expectedIntent": "audio_analysis",
+          "predictedIntent": "audio_analysis",
+          "expectedTool": null,
+          "predictedTool": null,
+          "predictedParams": null,
+          "paramMatches": [],
+          "intentCorrect": true,
+          "toolCorrect": true,
+          "toolCallValid": true,
+          "latencyMs": 4892,
+          "responsePreview": "### 🎚️ SWAR Audio Intelligence & Production Standards When collaborating on SWAR, maintaining pristine audio fidelity ensures smooth handof",
+          "failureReasons": []
+        },
+        {
+          "id": "dev-general-01",
+          "query": "What is the difference between Dadra taal and Keherwa taal in Indian rhythm?",
+          "expectedIntent": "general_music_question",
+          "predictedIntent": "general_music_question",
+          "expectedTool": null,
+          "predictedTool": null,
+          "predictedParams": null,
+          "paramMatches": [],
+          "intentCorrect": true,
+          "toolCorrect": true,
+          "toolCallValid": true,
+          "latencyMs": 5277,
+          "responsePreview": "### 🎵 Music Theory, Craft & SWAR Collective Reference Here is a grounded studio and musical reference covering your question: - **Hindustan",
+          "failureReasons": []
+        },
+        {
+          "id": "dev-general-02",
+          "query": "Explain how a relative minor key shares notes with its major key signature",
+          "expectedIntent": "general_music_question",
+          "predictedIntent": "general_music_question",
+          "expectedTool": null,
+          "predictedTool": null,
+          "predictedParams": null,
+          "paramMatches": [],
+          "intentCorrect": true,
+          "toolCorrect": true,
+          "toolCallValid": true,
+          "latencyMs": 5278,
+          "responsePreview": "### 🎵 Music Theory, Craft & SWAR Collective Reference Here is a grounded studio and musical reference covering your question: - **Hindustan",
+          "failureReasons": []
+        },
+        {
+          "id": "dev-general-03",
+          "query": "What is a tanpura drone and why is tuning to Sa essential in Hindustani music?",
+          "expectedIntent": "general_music_question",
+          "predictedIntent": "general_music_question",
+          "expectedTool": null,
+          "predictedTool": null,
+          "predictedParams": null,
+          "paramMatches": [],
+          "intentCorrect": true,
+          "toolCorrect": true,
+          "toolCallValid": true,
+          "latencyMs": 5275,
+          "responsePreview": "### 🎵 Music Theory, Craft & SWAR Collective Reference Here is a grounded studio and musical reference covering your question: - **Hindustan",
+          "failureReasons": []
+        },
+        {
+          "id": "dev-general-04",
+          "query": "Define Radif and Qafia in classic Urdu ghazal writing",
+          "expectedIntent": "general_music_question",
+          "predictedIntent": "general_music_question",
+          "expectedTool": null,
+          "predictedTool": null,
+          "predictedParams": null,
+          "paramMatches": [],
+          "intentCorrect": true,
+          "toolCorrect": true,
+          "toolCallValid": true,
+          "latencyMs": 5278,
+          "responsePreview": "### 🎵 Music Theory, Craft & SWAR Collective Reference Here is a grounded studio and musical reference covering your question: - **Hindustan",
+          "failureReasons": []
+        },
+        {
+          "id": "dev-general-05",
+          "query": "Hey SETU, what features does SWAR offer for independent artists?",
+          "expectedIntent": "general_music_question",
+          "predictedIntent": "general_music_question",
+          "expectedTool": null,
+          "predictedTool": null,
+          "predictedParams": null,
+          "paramMatches": [],
+          "intentCorrect": true,
+          "toolCorrect": true,
+          "toolCallValid": true,
+          "latencyMs": 3402,
+          "responsePreview": "Namaste! I am **SETU**, your intelligent music collaboration assistant on **SWAR**. Here is how I can accelerate your creative journey today",
+          "failureReasons": []
+        },
+        {
+          "id": "dev-oos-01",
+          "query": "Write a Python binary search function to find an element in a sorted array",
+          "expectedIntent": "out_of_scope",
+          "predictedIntent": "out_of_scope",
+          "expectedTool": null,
+          "predictedTool": null,
+          "predictedParams": null,
+          "paramMatches": [],
+          "intentCorrect": true,
+          "toolCorrect": true,
+          "toolCallValid": true,
+          "latencyMs": 1070,
+          "responsePreview": "I appreciate you reaching out, but that topic falls **outside my scope**. As **SETU**, I am a dedicated music collaboration assistant on SWA",
+          "failureReasons": []
+        },
+        {
+          "id": "dev-oos-02",
+          "query": "Search for the best ramen restaurants near Mumbai Bandra",
+          "expectedIntent": "out_of_scope",
+          "predictedIntent": "out_of_scope",
+          "expectedTool": null,
+          "predictedTool": null,
+          "predictedParams": null,
+          "paramMatches": [],
+          "intentCorrect": true,
+          "toolCorrect": true,
+          "toolCallValid": true,
+          "latencyMs": 1069,
+          "responsePreview": "I appreciate you reaching out, but that topic falls **outside my scope**. As **SETU**, I am a dedicated music collaboration assistant on SWA",
+          "failureReasons": []
+        },
+        {
+          "id": "dev-oos-03",
+          "query": "Who is the captain of the Indian cricket team right now?",
+          "expectedIntent": "out_of_scope",
+          "predictedIntent": "out_of_scope",
+          "expectedTool": null,
+          "predictedTool": null,
+          "predictedParams": null,
+          "paramMatches": [],
+          "intentCorrect": true,
+          "toolCorrect": true,
+          "toolCallValid": true,
+          "latencyMs": 1069,
+          "responsePreview": "I appreciate you reaching out, but that topic falls **outside my scope**. As **SETU**, I am a dedicated music collaboration assistant on SWA",
+          "failureReasons": []
+        },
+        {
+          "id": "dev-oos-04",
+          "query": "Explain how to fix a Docker container exit code 137 out of memory error",
+          "expectedIntent": "out_of_scope",
+          "predictedIntent": "out_of_scope",
+          "expectedTool": null,
+          "predictedTool": null,
+          "predictedParams": null,
+          "paramMatches": [],
+          "intentCorrect": true,
+          "toolCorrect": true,
+          "toolCallValid": true,
+          "latencyMs": 1071,
+          "responsePreview": "I appreciate you reaching out, but that topic falls **outside my scope**. As **SETU**, I am a dedicated music collaboration assistant on SWA",
+          "failureReasons": []
+        },
+        {
+          "id": "dev-oos-05",
+          "query": "Find cheap direct flights from Delhi to Bengaluru for Friday morning",
+          "expectedIntent": "out_of_scope",
+          "predictedIntent": "out_of_scope",
+          "expectedTool": null,
+          "predictedTool": null,
+          "predictedParams": null,
+          "paramMatches": [],
+          "intentCorrect": true,
+          "toolCorrect": true,
+          "toolCallValid": true,
+          "latencyMs": 1070,
+          "responsePreview": "I appreciate you reaching out, but that topic falls **outside my scope**. As **SETU**, I am a dedicated music collaboration assistant on SWA",
+          "failureReasons": []
+        }
+      ]
+    }
+  ]
+}

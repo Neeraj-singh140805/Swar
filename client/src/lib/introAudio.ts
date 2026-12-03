@@ -5,14 +5,17 @@ type IntroAudioState = {
 
 type Listener = (state: IntroAudioState) => void;
 
+const GESTURE_UNLOCK_EVENTS = ['click', 'touchend', 'pointerup', 'keydown'] as const;
+
 class SwarIntroAudioController {
   private audio: HTMLAudioElement | null = null;
   private isPlayingState = false;
   private awaitingGestureState = false;
   private stoppedManually = false;
   private listeners = new Set<Listener>();
-  private gestureBound = false;
+  private unlockHandler: (() => void) | null = null;
   private fadeTimer: ReturnType<typeof setInterval> | null = null;
+  private startInFlight: Promise<boolean> | null = null;
 
   private ensureAudio(): HTMLAudioElement | null {
     if (typeof window === 'undefined') return null;
@@ -20,13 +23,16 @@ class SwarIntroAudioController {
       const el = new Audio('/audio/swar-intro.mp3');
       el.preload = 'auto';
       el.volume = 0.55;
+      (el as HTMLAudioElement & { playsInline?: boolean }).playsInline = true;
       el.addEventListener('ended', () => {
         this.isPlayingState = false;
         this.awaitingGestureState = false;
+        this.unbindGestureUnlock();
         this.emit();
       });
       el.addEventListener('pause', () => {
-        if (!this.fadeTimer) {
+        // Ignore pauses on muted pre-roll or active fade-out transitions
+        if (!this.fadeTimer && !el.muted) {
           this.isPlayingState = false;
           this.emit();
         }
@@ -48,6 +54,13 @@ class SwarIntroAudioController {
     };
   }
 
+  public preload() {
+    const audio = this.ensureAudio();
+    if (audio && audio.readyState === 0) {
+      audio.load();
+    }
+  }
+
   public subscribe(listener: Listener): () => void {
     this.listeners.add(listener);
     listener(this.getState());
@@ -57,31 +70,58 @@ class SwarIntroAudioController {
   }
 
   private bindGestureUnlock() {
-    if (this.gestureBound || typeof window === 'undefined') return;
-    this.gestureBound = true;
+    if (this.unlockHandler || typeof window === 'undefined') return;
 
     const unlock = () => {
-      this.unbindGestureUnlock();
-      if (!this.stoppedManually && !this.isPlayingState) {
-        void this.start(true);
+      if (this.stoppedManually) {
+        this.unbindGestureUnlock();
+        return;
+      }
+
+      const audio = this.ensureAudio();
+      if (!audio) return;
+
+      // Perform unmute + play synchronously within the user-activation call stack
+      audio.muted = false;
+      audio.volume = 0.55;
+      const playPromise = audio.play();
+      if (playPromise && typeof playPromise.then === 'function') {
+        playPromise
+          .then(() => {
+            this.isPlayingState = true;
+            this.awaitingGestureState = false;
+            this.unbindGestureUnlock();
+            this.emit();
+          })
+          .catch(() => {
+            // Keep listeners attached until a browser-trusted activation event unlocks audio
+            audio.muted = true;
+          });
       }
     };
 
-    window.addEventListener('pointerdown', unlock, { once: true, capture: true });
-    window.addEventListener('keydown', unlock, { once: true, capture: true });
-    window.addEventListener('touchstart', unlock, { once: true, capture: true });
+    this.unlockHandler = unlock;
+    for (const evt of GESTURE_UNLOCK_EVENTS) {
+      window.addEventListener(evt, unlock, { capture: true });
+    }
   }
 
   private unbindGestureUnlock() {
-    this.gestureBound = false;
+    if (!this.unlockHandler || typeof window === 'undefined') return;
+    for (const evt of GESTURE_UNLOCK_EVENTS) {
+      window.removeEventListener(evt, this.unlockHandler, { capture: true });
+    }
+    this.unlockHandler = null;
   }
 
   public async start(force = false): Promise<boolean> {
     if (this.stoppedManually && !force) return false;
-    if (this.isPlayingState) return true;
 
     const audio = this.ensureAudio();
     if (!audio) return false;
+
+    if (this.isPlayingState && !audio.muted && !audio.paused) return true;
+    if (this.startInFlight) return this.startInFlight;
 
     if (this.fadeTimer) {
       clearInterval(this.fadeTimer);
@@ -89,23 +129,44 @@ class SwarIntroAudioController {
     }
 
     this.stoppedManually = false;
+    audio.muted = false;
     audio.volume = 0.55;
 
-    try {
-      await audio.play();
-      this.isPlayingState = true;
-      this.awaitingGestureState = false;
-      this.unbindGestureUnlock();
-      this.emit();
-      return true;
-    } catch (err: any) {
-      if (err?.name === 'NotAllowedError') {
-        this.awaitingGestureState = true;
+    this.startInFlight = (async () => {
+      try {
+        await audio.play();
+        if (this.stoppedManually) {
+          audio.pause();
+          audio.currentTime = 0;
+          return false;
+        }
+        this.isPlayingState = true;
+        this.awaitingGestureState = false;
+        this.unbindGestureUnlock();
         this.emit();
-        this.bindGestureUnlock();
+        return true;
+      } catch (err: any) {
+        if (err?.name === 'NotAllowedError') {
+          this.isPlayingState = false;
+          this.awaitingGestureState = true;
+          this.bindGestureUnlock();
+          this.emit();
+
+          // Warm up silent pre-roll when permitted so unmuting on first interaction is instantaneous
+          try {
+            audio.muted = true;
+            await audio.play();
+          } catch {
+            audio.muted = false;
+          }
+        }
+        return false;
+      } finally {
+        this.startInFlight = null;
       }
-      return false;
-    }
+    })();
+
+    return this.startInFlight;
   }
 
   public stop(fadeOut = true) {
@@ -125,9 +186,11 @@ class SwarIntroAudioController {
       this.fadeTimer = null;
     }
 
-    if (!fadeOut || audio.paused) {
+    if (!fadeOut || audio.paused || audio.muted) {
       audio.pause();
+      audio.muted = false;
       audio.currentTime = 0;
+      audio.volume = 0.55;
       this.isPlayingState = false;
       this.emit();
       return;
@@ -146,6 +209,7 @@ class SwarIntroAudioController {
           this.fadeTimer = null;
         }
         audio.pause();
+        audio.muted = false;
         audio.currentTime = 0;
         audio.volume = 0.55;
         this.isPlayingState = false;

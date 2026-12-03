@@ -15,6 +15,8 @@
     "db:status": "cd server && npm run db:status",
     "test:real-data": "cd server && npm run test:real-data",
     "test:phase2": "cd server && node dist/server/src/test-phase2.js",
+    "test:evals": "cd server && npm run test:evals",
+    "evaluate:setu": "cd server && npm run evaluate:setu",
     "admin:setup": "cd server && npm run admin:setup"
   },
   "keywords": [

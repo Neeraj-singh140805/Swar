@@ -9,6 +9,8 @@
     "start": "tsx src/server.ts",
     "test:phase1": "tsx src/test-phase1-persistence.ts",
     "test:real-data": "tsx src/test-real-data.ts",
+    "test:evals": "tsx src/evals/metrics.test.ts",
+    "evaluate:setu": "tsx src/evals/runner.ts",
     "db:seed:demo": "tsx src/scripts/seed_demo.ts",
     "db:clear:demo": "tsx src/scripts/clear_demo.ts",
     "db:status": "tsx src/scripts/status_demo.ts",
