@@ -1,19 +1,39 @@
-type IntroAudioState = {
+export type IntroAudioState = {
   isPlaying: boolean;
-  awaitingGesture: boolean;
+  blockedByAutoplay: boolean;
+  error: string | null;
 };
 
 type Listener = (state: IntroAudioState) => void;
 
-const GESTURE_UNLOCK_EVENTS = ['click', 'touchend', 'pointerup', 'keydown'] as const;
+const TARGET_VOLUME = 0.55;
+const FADE_IN_DURATION_MS = 900;
+const FADE_OUT_DURATION_MS = 320;
+const FADE_STEP_INTERVAL_MS = 30;
+const INITIAL_FADE_VOLUME = 0.01;
+const GESTURE_UNLOCK_EVENTS = [
+  'click',
+  'pointerdown',
+  'touchstart',
+  'touchend',
+  'keydown',
+  'scroll'
+] as const;
 
+/**
+ * Singleton controller for SWAR's background theme audio (`/audio/swar-intro.mp3`).
+ * Attempts immediate unmuted playback with a smooth fade-in and falls back silently
+ * to first-interaction recovery if the browser throws `NotAllowedError`.
+ */
 class SwarIntroAudioController {
   private audio: HTMLAudioElement | null = null;
   private isPlayingState = false;
-  private awaitingGestureState = false;
+  private blockedByAutoplayState = false;
+  private errorState: string | null = null;
   private stoppedManually = false;
   private listeners = new Set<Listener>();
-  private unlockHandler: (() => void) | null = null;
+  private unlockHandler: ((event: Event) => void) | null = null;
+  private unlockInFlight = false;
   private fadeTimer: ReturnType<typeof setInterval> | null = null;
   private startInFlight: Promise<boolean> | null = null;
 
@@ -22,24 +42,69 @@ class SwarIntroAudioController {
     if (!this.audio) {
       const el = new Audio('/audio/swar-intro.mp3');
       el.preload = 'auto';
-      el.volume = 0.55;
+      el.volume = INITIAL_FADE_VOLUME;
       (el as HTMLAudioElement & { playsInline?: boolean }).playsInline = true;
+
       el.addEventListener('ended', () => {
+        this.clearFadeTimer();
         this.isPlayingState = false;
-        this.awaitingGestureState = false;
+        this.blockedByAutoplayState = false;
         this.unbindGestureUnlock();
         this.emit();
       });
+
       el.addEventListener('pause', () => {
-        // Ignore pauses on muted pre-roll or active fade-out transitions
-        if (!this.fadeTimer && !el.muted) {
+        if (!this.fadeTimer) {
           this.isPlayingState = false;
           this.emit();
         }
       });
+
+      el.addEventListener('error', () => {
+        this.clearFadeTimer();
+        this.isPlayingState = false;
+        this.errorState = 'Failed to load SWAR theme audio.';
+        this.unbindGestureUnlock();
+        this.emit();
+      });
+
       this.audio = el;
     }
     return this.audio;
+  }
+
+  private clearFadeTimer() {
+    if (this.fadeTimer) {
+      clearInterval(this.fadeTimer);
+      this.fadeTimer = null;
+    }
+  }
+
+  private fadeVolume(
+    audio: HTMLAudioElement,
+    fromVolume: number,
+    toVolume: number,
+    durationMs: number,
+    onDone?: () => void
+  ) {
+    this.clearFadeTimer();
+    const totalSteps = Math.max(1, Math.round(durationMs / FADE_STEP_INTERVAL_MS));
+    let step = 0;
+    audio.volume = Math.min(1, Math.max(0, fromVolume));
+
+    this.fadeTimer = setInterval(() => {
+      step += 1;
+      const progress = Math.min(1, step / totalSteps);
+      // Ease-out quadratic curve for a natural analog console swell
+      const eased = 1 - (1 - progress) * (1 - progress);
+      audio.volume = Math.min(1, Math.max(0, fromVolume + (toVolume - fromVolume) * eased));
+
+      if (step >= totalSteps) {
+        this.clearFadeTimer();
+        audio.volume = Math.min(1, Math.max(0, toVolume));
+        onDone?.();
+      }
+    }, FADE_STEP_INTERVAL_MS);
   }
 
   private emit() {
@@ -50,15 +115,9 @@ class SwarIntroAudioController {
   public getState(): IntroAudioState {
     return {
       isPlaying: this.isPlayingState,
-      awaitingGesture: this.awaitingGestureState
+      blockedByAutoplay: this.blockedByAutoplayState,
+      error: this.errorState
     };
-  }
-
-  public preload() {
-    const audio = this.ensureAudio();
-    if (audio && audio.readyState === 0) {
-      audio.load();
-    }
   }
 
   public subscribe(listener: Listener): () => void {
@@ -72,37 +131,76 @@ class SwarIntroAudioController {
   private bindGestureUnlock() {
     if (this.unlockHandler || typeof window === 'undefined') return;
 
-    const unlock = () => {
+    const unlock = (event: Event) => {
       if (this.stoppedManually) {
         this.unbindGestureUnlock();
         return;
       }
 
+      const target = event.target instanceof Element ? event.target : null;
+      if (target?.closest('[data-swar-sound-toggle="true"]')) {
+        // Explicit header audio toggle should immediately switch to radio rather than racing intro audio
+        this.stoppedManually = true;
+        this.blockedByAutoplayState = false;
+        this.unbindGestureUnlock();
+        this.emit();
+        return;
+      }
+
+      if (this.isPlayingState || this.unlockInFlight) return;
       const audio = this.ensureAudio();
       if (!audio) return;
 
-      // Perform unmute + play synchronously within the user-activation call stack
+      this.unlockInFlight = true;
       audio.muted = false;
-      audio.volume = 0.55;
-      const playPromise = audio.play();
-      if (playPromise && typeof playPromise.then === 'function') {
-        playPromise
-          .then(() => {
-            this.isPlayingState = true;
-            this.awaitingGestureState = false;
-            this.unbindGestureUnlock();
-            this.emit();
-          })
-          .catch(() => {
-            // Keep listeners attached until a browser-trusted activation event unlocks audio
-            audio.muted = true;
-          });
+      audio.volume = INITIAL_FADE_VOLUME;
+
+      try {
+        const playPromise = audio.play();
+        if (playPromise && typeof playPromise.then === 'function') {
+          playPromise
+            .then(() => {
+              this.unlockInFlight = false;
+              if (this.stoppedManually) {
+                audio.pause();
+                audio.currentTime = 0;
+                return;
+              }
+              this.isPlayingState = true;
+              this.blockedByAutoplayState = false;
+              this.errorState = null;
+              this.unbindGestureUnlock();
+              this.fadeVolume(audio, INITIAL_FADE_VOLUME, TARGET_VOLUME, FADE_IN_DURATION_MS);
+              this.emit();
+            })
+            .catch((err: any) => {
+              this.unlockInFlight = false;
+              if (err?.name === 'NotAllowedError') {
+                // Keep listeners active if this event (e.g., scroll/touchstart) wasn't trusted for audio activation
+                return;
+              }
+              if (err?.name !== 'AbortError') {
+                this.errorState = err?.message || 'Unable to start background theme audio.';
+                this.unbindGestureUnlock();
+                this.emit();
+              }
+            });
+        } else {
+          this.unlockInFlight = false;
+        }
+      } catch (err: any) {
+        this.unlockInFlight = false;
+        if (err?.name !== 'NotAllowedError' && err?.name !== 'AbortError') {
+          this.errorState = err?.message || 'Unable to start background theme audio.';
+          this.unbindGestureUnlock();
+          this.emit();
+        }
       }
     };
 
     this.unlockHandler = unlock;
     for (const evt of GESTURE_UNLOCK_EVENTS) {
-      window.addEventListener(evt, unlock, { capture: true });
+      window.addEventListener(evt, unlock, { capture: true, passive: true });
     }
   }
 
@@ -120,17 +218,14 @@ class SwarIntroAudioController {
     const audio = this.ensureAudio();
     if (!audio) return false;
 
-    if (this.isPlayingState && !audio.muted && !audio.paused) return true;
+    if (this.isPlayingState && !audio.paused) return true;
     if (this.startInFlight) return this.startInFlight;
 
-    if (this.fadeTimer) {
-      clearInterval(this.fadeTimer);
-      this.fadeTimer = null;
-    }
-
+    this.clearFadeTimer();
     this.stoppedManually = false;
+    this.errorState = null;
     audio.muted = false;
-    audio.volume = 0.55;
+    audio.volume = INITIAL_FADE_VOLUME;
 
     this.startInFlight = (async () => {
       try {
@@ -141,24 +236,21 @@ class SwarIntroAudioController {
           return false;
         }
         this.isPlayingState = true;
-        this.awaitingGestureState = false;
+        this.blockedByAutoplayState = false;
         this.unbindGestureUnlock();
+        this.fadeVolume(audio, INITIAL_FADE_VOLUME, TARGET_VOLUME, FADE_IN_DURATION_MS);
         this.emit();
         return true;
       } catch (err: any) {
         if (err?.name === 'NotAllowedError') {
           this.isPlayingState = false;
-          this.awaitingGestureState = true;
+          this.blockedByAutoplayState = true;
           this.bindGestureUnlock();
           this.emit();
-
-          // Warm up silent pre-roll when permitted so unmuting on first interaction is instantaneous
-          try {
-            audio.muted = true;
-            await audio.play();
-          } catch {
-            audio.muted = false;
-          }
+        } else if (err?.name !== 'AbortError') {
+          this.isPlayingState = false;
+          this.errorState = err?.message || 'Unable to play background theme audio.';
+          this.emit();
         }
         return false;
       } finally {
@@ -171,7 +263,7 @@ class SwarIntroAudioController {
 
   public stop(fadeOut = true) {
     this.stoppedManually = true;
-    this.awaitingGestureState = false;
+    this.blockedByAutoplayState = false;
     this.unbindGestureUnlock();
 
     const audio = this.audio;
@@ -181,41 +273,25 @@ class SwarIntroAudioController {
       return;
     }
 
-    if (this.fadeTimer) {
-      clearInterval(this.fadeTimer);
-      this.fadeTimer = null;
-    }
+    this.clearFadeTimer();
 
-    if (!fadeOut || audio.paused || audio.muted) {
+    if (!fadeOut || audio.paused) {
       audio.pause();
-      audio.muted = false;
       audio.currentTime = 0;
-      audio.volume = 0.55;
+      audio.volume = TARGET_VOLUME;
       this.isPlayingState = false;
       this.emit();
       return;
     }
 
     const startVol = audio.volume;
-    let step = 0;
-    const totalSteps = 8;
-    this.fadeTimer = setInterval(() => {
-      step += 1;
-      const nextVol = Math.max(0, startVol * (1 - step / totalSteps));
-      audio.volume = nextVol;
-      if (step >= totalSteps) {
-        if (this.fadeTimer) {
-          clearInterval(this.fadeTimer);
-          this.fadeTimer = null;
-        }
-        audio.pause();
-        audio.muted = false;
-        audio.currentTime = 0;
-        audio.volume = 0.55;
-        this.isPlayingState = false;
-        this.emit();
-      }
-    }, 35);
+    this.fadeVolume(audio, startVol, 0, FADE_OUT_DURATION_MS, () => {
+      audio.pause();
+      audio.currentTime = 0;
+      audio.volume = TARGET_VOLUME;
+      this.isPlayingState = false;
+      this.emit();
+    });
   }
 }
 

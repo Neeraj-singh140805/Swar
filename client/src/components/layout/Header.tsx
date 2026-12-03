@@ -646,6 +646,7 @@ export const Header: React.FC = () => {
         <div className="flex items-center gap-2 sm:gap-2.5">
           {/* Sound Icon Toggle (Pauses opening theme if playing, else toggles Collective Radio) */}
           <button
+            data-swar-sound-toggle="true"
             onClick={() => {
               if (introPlaying) {
                 swarIntroAudio.stop();

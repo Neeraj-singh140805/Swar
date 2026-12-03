@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowRight, Volume2 } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { MOTION_CONFIG, prefersReducedMotion } from '../../config/motion';
 import { swarIntroAudio } from '../../lib/introAudio';
 
@@ -57,20 +57,19 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
   const [stage, setStage] = useState<IntroStage>(() =>
     introCompletedThisLoad || prefersReducedMotion() ? 'finished' : 'scene1'
   );
-  const [introState, setIntroState] = useState(() => swarIntroAudio.getState());
 
   useEffect(() => {
-    const unsub = swarIntroAudio.subscribe(setIntroState);
+    if (!introCompletedThisLoad) {
+      // Attempt SWAR theme playback immediately on initial app launch
+      void swarIntroAudio.start();
+    }
 
     if (introCompletedThisLoad || prefersReducedMotion()) {
       introCompletedThisLoad = true;
       setStage('finished');
       onComplete?.();
-      return () => unsub();
+      return;
     }
-
-    // Play SWAR opening music immediately on initial app launch
-    void swarIntroAudio.start();
 
     const sceneMs = MOTION_CONFIG.preloader.sceneDurationMs;
     const logoMs = MOTION_CONFIG.preloader.logoRevealMs;
@@ -87,7 +86,6 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
     }, sceneMs * 3 + logoMs + curtainMs);
 
     return () => {
-      unsub();
       clearTimeout(t2);
       clearTimeout(t3);
       clearTimeout(tLogo);
@@ -292,18 +290,6 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
                 </motion.div>
               )}
             </AnimatePresence>
-
-            {/* Theme Audio Status Pill */}
-            {(introState.isPlaying || introState.awaitingGesture) && stage !== 'curtain' && (
-              <button
-                type="button"
-                onClick={() => void swarIntroAudio.start(true)}
-                className="mt-6 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#292723] border border-[#F0EADF]/12 text-[11px] font-sans text-[#F0EADF]/80 hover:text-[#F0EADF] transition-colors cursor-pointer"
-              >
-                <Volume2 size={12} className="text-[#B18A50]" />
-                <span>{introState.isPlaying ? 'Playing SWAR Theme' : 'Tap to enable SWAR Theme'}</span>
-              </button>
-            )}
           </div>
 
           {/* Discreet Skip Intro Control */}
