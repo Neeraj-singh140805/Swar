@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Headphones } from 'lucide-react';
 import { MOTION_CONFIG, prefersReducedMotion } from '../../config/motion';
 import { swarIntroAudio } from '../../lib/introAudio';
 
@@ -8,7 +8,7 @@ interface PreloaderProps {
   onComplete?: () => void;
 }
 
-type IntroStage = 'scene1' | 'scene2' | 'scene3' | 'logo' | 'curtain' | 'finished';
+type IntroStage = 'welcome' | 'scene1' | 'scene2' | 'scene3' | 'logo' | 'curtain' | 'finished';
 
 interface NarrativeScene {
   id: 'scene1' | 'scene2' | 'scene3';
@@ -42,34 +42,56 @@ const INTRO_SCENES: Record<'scene1' | 'scene2' | 'scene3', NarrativeScene> = {
   }
 };
 
-const FLOATING_NOTES = [
-  { symbol: '♪', x: '16%', y: '24%', delay: 0, dur: 4.5 },
-  { symbol: '♫', x: '80%', y: '22%', delay: 0.6, dur: 5.0 },
-  { symbol: '♩', x: '22%', y: '72%', delay: 1.1, dur: 4.2 },
-  { symbol: '♬', x: '76%', y: '68%', delay: 0.3, dur: 4.8 },
-  { symbol: '♪', x: '48%', y: '16%', delay: 0.9, dur: 5.2 }
-];
-
 // Plays only once per initial page load, not across route switches (e.g. /admin <-> /)
 let introCompletedThisLoad = false;
 
 export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
   const [stage, setStage] = useState<IntroStage>(() =>
-    introCompletedThisLoad || prefersReducedMotion() ? 'finished' : 'scene1'
+    introCompletedThisLoad ? 'finished' : 'welcome'
   );
+  const timersRef = useRef<Array<ReturnType<typeof setTimeout>>>([]);
+  const hasEnteredRef = useRef(false);
+  const onCompleteRef = useRef(onComplete);
+  onCompleteRef.current = onComplete;
+
+  const clearIntroTimers = () => {
+    for (const timer of timersRef.current) {
+      clearTimeout(timer);
+    }
+    timersRef.current = [];
+  };
 
   useEffect(() => {
-    if (!introCompletedThisLoad) {
-      // Attempt SWAR theme playback immediately on initial app launch
-      void swarIntroAudio.start();
-    }
-
-    if (introCompletedThisLoad || prefersReducedMotion()) {
-      introCompletedThisLoad = true;
+    if (introCompletedThisLoad) {
       setStage('finished');
-      onComplete?.();
+      onCompleteRef.current?.();
       return;
     }
+
+    // Pre-buffer theme audio while the Sound Welcome Screen is shown
+    swarIntroAudio.preload();
+
+    return () => {
+      clearIntroTimers();
+    };
+  }, []);
+
+  const handleEnterSwar = () => {
+    if (hasEnteredRef.current || stage !== 'welcome') return;
+    hasEnteredRef.current = true;
+
+    // Start theme music synchronously within the click gesture to satisfy browser autoplay rules
+    void swarIntroAudio.start(true);
+
+    if (prefersReducedMotion()) {
+      introCompletedThisLoad = true;
+      setStage('finished');
+      onCompleteRef.current?.();
+      return;
+    }
+
+    clearIntroTimers();
+    setStage('scene1');
 
     const sceneMs = MOTION_CONFIG.preloader.sceneDurationMs;
     const logoMs = MOTION_CONFIG.preloader.logoRevealMs;
@@ -82,39 +104,38 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
     const tFinish = setTimeout(() => {
       introCompletedThisLoad = true;
       setStage('finished');
-      onComplete?.();
+      onCompleteRef.current?.();
     }, sceneMs * 3 + logoMs + curtainMs);
 
-    return () => {
-      clearTimeout(t2);
-      clearTimeout(t3);
-      clearTimeout(tLogo);
-      clearTimeout(tCurtain);
-      clearTimeout(tFinish);
-    };
-  }, [onComplete]);
+    timersRef.current = [t2, t3, tLogo, tCurtain, tFinish];
+  };
 
   const handleSkipIntro = () => {
+    clearIntroTimers();
     introCompletedThisLoad = true;
     setStage('curtain');
-    setTimeout(() => {
+    const tSkip = setTimeout(() => {
       setStage('finished');
-      onComplete?.();
+      onCompleteRef.current?.();
     }, 350);
+    timersRef.current = [tSkip];
   };
 
   const soundwaveHeights = [20, 50, 85, 40, 100, 65, 80, 35, 90, 45, 70, 30, 95, 60, 40, 75];
   const subtleWaveHeights = [24, 48, 34, 68, 42, 82, 54, 92, 58, 76, 38, 64, 30, 50, 26];
+  const welcomeWaveHeights = [18, 36, 54, 30, 68, 44, 80, 48, 66, 34, 52, 26];
 
   const activeScene = stage === 'scene1' || stage === 'scene2' || stage === 'scene3'
     ? INTRO_SCENES[stage]
     : null;
 
-  const visualEnergy = stage === 'logo'
-    ? 1.0
-    : activeScene
-      ? activeScene.energy
-      : 0.9;
+  const visualEnergy = stage === 'welcome'
+    ? 0.25
+    : stage === 'logo'
+      ? 1.0
+      : activeScene
+        ? activeScene.energy
+        : 0.9;
 
   return (
     <AnimatePresence>
@@ -136,7 +157,7 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
             className="absolute bottom-0 left-0 right-0 h-1/2 bg-[#171614] pointer-events-auto border-t border-[#F0EADF]/10"
           />
 
-          {/* Subtle Warm Analog Acoustic Rings (zero neon purple blobs) */}
+          {/* Subtle Warm Analog Acoustic Rings */}
           <motion.div
             animate={{
               opacity: stage === 'curtain' ? 0 : 0.25 + visualEnergy * 0.45,
@@ -153,7 +174,89 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
           {/* Center Cinematic Sequence */}
           <div className="relative z-10 w-full max-w-2xl px-6 flex flex-col items-center justify-center pointer-events-auto">
             <AnimatePresence mode="wait">
-              {activeScene ? (
+              {stage === 'welcome' ? (
+                /* SCENE 1: New Cinematic Sound Welcome Screen */
+                <motion.div
+                  key="swar-sound-welcome"
+                  initial={{ opacity: 0, y: 16, filter: 'blur(6px)' }}
+                  animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                  exit={{ opacity: 0, y: -14, filter: 'blur(6px)' }}
+                  transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                  className="flex flex-col items-center text-center space-y-6"
+                >
+                  {/* Studio Headphone Emblem & Subtle Animated Waveform */}
+                  <div className="flex items-center gap-3 px-4 py-2 rounded-full bg-[#292723]/90 border border-[#B18A50]/30">
+                    <div className="h-4 flex items-center gap-1">
+                      {welcomeWaveHeights.slice(0, 5).map((h, idx) => (
+                        <motion.span
+                          key={`w-left-${idx}`}
+                          animate={{ height: [`${Math.round(h * 0.45)}%`, `${h}%`] }}
+                          transition={{
+                            repeat: Infinity,
+                            repeatType: 'reverse',
+                            duration: 0.7 + idx * 0.14,
+                            ease: 'easeInOut'
+                          }}
+                          className="w-0.5 rounded-full bg-[#B18A50]/85"
+                        />
+                      ))}
+                    </div>
+                    <div className="w-8 h-8 rounded-full bg-[#171614] border border-[#B18A50]/40 flex items-center justify-center text-[#B18A50]">
+                      <Headphones size={15} />
+                    </div>
+                    <div className="h-4 flex items-center gap-1">
+                      {welcomeWaveHeights.slice(6, 11).map((h, idx) => (
+                        <motion.span
+                          key={`w-right-${idx}`}
+                          animate={{ height: [`${Math.round(h * 0.45)}%`, `${h}%`] }}
+                          transition={{
+                            repeat: Infinity,
+                            repeatType: 'reverse',
+                            duration: 0.65 + idx * 0.16,
+                            ease: 'easeInOut'
+                          }}
+                          className="w-0.5 rounded-full bg-[#B18A50]/85"
+                        />
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Primary Headline */}
+                  <h1 className="font-serif text-3xl sm:text-5xl lg:text-[3.25rem] font-semibold tracking-tight text-[#F0EADF] leading-[1.1] max-w-xl">
+                    SOME EXPERIENCES ARE BETTER HEARD.
+                  </h1>
+
+                  {/* Editorial Sound Copy */}
+                  <p className="font-sans text-sm sm:text-base text-[#8C8981] max-w-md leading-relaxed">
+                    Put on your headphones and let the music take you somewhere.
+                  </p>
+
+                  {/* Primary Action CTA */}
+                  <div className="pt-2 flex flex-col items-center gap-3.5">
+                    <motion.button
+                      type="button"
+                      onClick={handleEnterSwar}
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.98 }}
+                      className="group inline-flex items-center gap-3 px-8 py-3.5 rounded-full bg-[#B18A50] hover:bg-[#C49C5E] text-[#171614] font-mono text-xs sm:text-sm font-bold tracking-[0.18em] uppercase border border-[#F0EADF]/20 transition-colors cursor-pointer"
+                    >
+                      <span>ENTER SWAR</span>
+                      <span
+                        aria-hidden="true"
+                        className="inline-block transition-transform duration-200 group-hover:translate-x-1"
+                      >
+                        →
+                      </span>
+                    </motion.button>
+
+                    <span className="inline-flex items-center gap-2 font-mono text-[10px] sm:text-[11px] tracking-[0.22em] uppercase text-[#8C8981]/90">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#B18A50]/80 animate-pulse" />
+                      <span>BEST EXPERIENCED WITH SOUND ON</span>
+                    </span>
+                  </div>
+                </motion.div>
+              ) : activeScene ? (
+                /* SCENE 3 (Parts 1-3): Existing "Music Is Better Together" Narrative Scenes (Preserved) */
                 <motion.div
                   key={activeScene.id}
                   initial={{ opacity: 0, y: 18, filter: 'blur(6px)' }}
@@ -201,7 +304,7 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
                   </div>
                 </motion.div>
               ) : (
-                /* SCENE 4: Existing SWAR Logo & Wordmark Reveal (Preserved) */
+                /* SCENE 3 (Part 4): Existing SWAR Logo & Wordmark Reveal (Preserved) */
                 <motion.div
                   key="swar-logo-reveal"
                   initial={{ opacity: 0, scale: 0.94 }}
@@ -292,8 +395,8 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
             </AnimatePresence>
           </div>
 
-          {/* Discreet Skip Intro Control */}
-          {stage !== 'curtain' && (
+          {/* Discreet Skip Intro Control (shown during the narrative scenes, after ENTER SWAR) */}
+          {stage !== 'welcome' && stage !== 'curtain' && (
             <button
               type="button"
               onClick={handleSkipIntro}
