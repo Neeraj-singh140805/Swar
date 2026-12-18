@@ -64,40 +64,36 @@
 
 ## 🗄️ Database Architecture & Prisma Schema
 
-- **Prisma Schema:** `server/src/db/schema.prisma` with complete normalized models for PostgreSQL & pgvector:
-  - `User`, `MusicianProfile`, `Profession`, `Genre`, `Skill`, `PortfolioItem`, `Follow`, `FavouritedMusician`, `CollaborationRequest`, `CollaborationProject`, `ProjectMember`, `Contest`, `Report`, etc.
-- **Local Persistence Store:** `server/src/db/database.ts` with auto-persisting JSON file storage (`server/swar-data.json`), ensuring zero-dependency local execution without external PostgreSQL daemons.
-- **12 Curated Realistic Seed Profiles:**
-  - **Aarav Sharma** (`@aarav_vocalist`): Kirana Gharana Classical & Sufi Vocalist (New Delhi).
-  - **Maya Chen** (`@mayachen_producer`): Analog Synth & Indie Electronic Producer (Singapore).
-  - **Kabir Sen** (`@kabir_lyrics`): Hindi & Urdu Lyricist / Poet (Lucknow).
-  - **Elena Rostova** (`@elena_strings`): Classical & Ambient Violinist (Berlin).
-  - **Rohan Kulkarni** (`@rohan_guitar`): DADGAD Fingerstyle & Electric Guitarist (Pune).
-  - **Priya Sundaram** (`@priya_carnatic`): Carnatic Gamaka & Fusion Vocalist (Chennai).
-  - **Devon Carter** (`@devon_beats`): Neo-Soul & Hip-Hop Beat Maker (Atlanta).
-  - **Ananya Roy** (`@ananya_composer`): Felt Piano & Film Score Composer (Kolkata).
-  - **Zayn Farooqi** (`@zayn_drummer`): Punjab Gharana Tabla & Hybrid Drummer (Mumbai).
-  - **Sophie Laurent** (`@sophie_audio`): Analog Summing Mixing & Mastering Engineer (Paris).
-  - **Tarun Mehta** (`@tarun_bass`): Fretless & Synth Bassist (Bengaluru).
-  - **Fatima Al-Mansoor** (`@fatima_writer`): Bilingual Arabic & English Songwriter (Dubai).
+- **PostgreSQL & Prisma ORM (`server/src/db/schema.prisma`):** Primary cross-instance store for `User`, `MusicianProfile`, `PortfolioItem`, `Follow`, `FavouritedMusician`, `CollaborationRequest` (briefs, stems, timecoded comments, chat messages, 50/50 split sheets), and `SetuConversation` / `SetuMessage` / `SetuPendingAction`. Used in serverless production on Vercel so directory members and collaborations persist across instances (`npm run db:migrate:pg` imports legacy JSON data).
+- **Local JSON Persistence (`server/swar-data.json`):** Used alongside PostgreSQL for secondary local collections and zero-dependency offline development/testing when `DATABASE_URL` is unset (never used for Vercel directory persistence).
 
 ---
 
 ## 🛠️ Tech Stack
 
 - **Frontend:** React 18, Vite 6, TypeScript, Tailwind CSS, Lucide Icons, Web Audio API.
-- **Backend:** Node.js, Express, TypeScript, JWT, CORS.
-- **Database:** Prisma ORM schema (PostgreSQL ready) + Local JSON store (`swar-data.json`).
+- **Backend:** Node.js, Express, TypeScript, JWT (mandatory env secrets, fail-closed startup), CORS.
+- **Database:** PostgreSQL + Prisma ORM (`schema.prisma`) and local JSON file store (`swar-data.json`).
 
 ---
 
-## 🧪 Verification & Test Suite
+## 🧪 Verification, SETU Evaluation & API Benchmark
 
-Run the 29-assertion Phase 2 test suite:
+Run the test, evaluation, and latency benchmark commands from `server/`:
+
 ```bash
-npm run test:phase2
+npm run build
+npm run test:evals
+npm run test:security
+npm run evaluate:setu
+npm run benchmark:api
 ```
-All 29 tests pass covering search, multi-facet filtering, follow/unfollow, favourites, duplicate validation, and collaboration request lifecycle.
+
+- **SETU Fallback Classifier Evaluation (`MusicalIntelligenceProvider` — deterministic hand-written regex & context rules tuned on baseline/dev sets; live Gemini skipped without `GEMINI_API_KEY`):**
+  - 120-query baseline: **100.00% Accuracy** (`120/120`), **100.00% Macro F1**, `0/76` false-positive tool calls.
+  - 30-query dev edge-case set: **100.00% Accuracy** (`30/30`), **100.00% Macro F1**, `0/20` false-positive tool calls.
+  - 30-query held-out set: **96.67% Accuracy** (`29/30`), **96.63% Macro F1**, `0/20` false-positive tool calls, with **1 classification false positive** (`held-advice-05` misclassified as `general_music_question`).
+- **Local API Benchmark:** `npm run benchmark:api` generates `server/eval-reports/API_BENCHMARK.md` and `api-benchmark.json` with measured loopback latencies across health, directory, filter, profile, and authenticated collaboration endpoints.
 
 ---
 

@@ -50,6 +50,7 @@ enum PortfolioType {
   AUDIO
   VIDEO
   LYRICS
+  PRODUCTION
 }
 
 enum SetuMessageRole {
@@ -70,18 +71,22 @@ enum SetuActionType {
 }
 
 model User {
-  id           String      @id @default(uuid())
-  email        String      @unique
-  passwordHash String
-  fullName     String
-  username     String      @unique
-  role         UserRole    @default(USER)
-  country      String      @default("India")
-  city         String      @default("Mumbai")
-  avatarUrl    String?
+  id            String      @id @default(uuid())
+  email         String      @unique
+  passwordHash  String      @default("")
+  fullName      String
+  username      String      @unique
+  role          UserRole    @default(USER)
+  country       String      @default("India")
+  city          String      @default("Mumbai")
+  avatarUrl     String?
   isDemoAccount Boolean     @default(false)
-  createdAt    DateTime    @default(now())
-  updatedAt    DateTime    @updatedAt
+  isVerified    Boolean     @default(false)
+  isSuspended   Boolean     @default(false)
+  favoriteGenres String[]   @default([])
+  xp            Int         @default(0)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
 
   profile      MusicianProfile?
 
@@ -115,27 +120,45 @@ model User {
 }
 
 model MusicianProfile {
-  id                 String             @id @default(uuid())
-  userId             String             @unique
-  user               User               @relation(fields: [userId], references: [id], onDelete: Cascade)
-  tagline            String?
-  bio                String
-  primaryProfession  String
-  experienceLevel    ExperienceLevel    @default(INTERMEDIATE)
-  yearsOfExperience  Int                @default(3)
-  availability       AvailabilityStatus @default(OPEN_TO_COLLAB)
-  remoteAvailable    Boolean            @default(true)
-  isDemoAccount      Boolean            @default(false)
-  coverUrl           String?
-  socialSpotify      String?
-  socialYoutube      String?
-  socialInstagram    String?
-  socialSoundcloud   String?
-  seekingProfessions String[]           @default([])
-  preferredDAW       String?
-  workingStyle       String?
-  createdAt          DateTime           @default(now())
-  updatedAt          DateTime           @updatedAt
+  id                           String             @id @default(uuid())
+  userId                       String             @unique
+  user                         User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tagline                      String?
+  bio                          String
+  primaryProfession            String
+  experienceLevel              ExperienceLevel    @default(INTERMEDIATE)
+  yearsOfExperience            Int                @default(3)
+  availability                 AvailabilityStatus @default(OPEN_TO_COLLAB)
+  remoteAvailable              Boolean            @default(true)
+  isDemoAccount                Boolean            @default(false)
+  isVerified                   Boolean            @default(false)
+  coverUrl                     String?
+  socialSpotify                String?
+  socialYoutube                String?
+  socialInstagram              String?
+  socialSoundcloud             String?
+  seekingProfessions           String[]           @default([])
+  preferredDAW                 String?
+  workingStyle                 String?
+  lookingFor                   String?
+  compensationPreference       String?
+  completedCollaborationsCount Int                @default(0)
+  followersCount               Int                @default(0)
+  followingCount               Int                @default(0)
+  xp                           Int                @default(0)
+  rootSa                       String?
+  vocalRange                   String?
+  audioHookUrl                 String?
+  audioHookDuration            Int?
+  musicalInfluences            String[]           @default([])
+  equipmentList                String[]           @default([])
+  achievements                 String[]           @default([])
+  soundDna                     Json?
+  endorsements                 Json?
+  badges                       Json?
+  publicStems                  Json?
+  createdAt                    DateTime           @default(now())
+  updatedAt                    DateTime           @updatedAt
 
   professions        ProfileProfession[]
   genres             ProfileGenre[]
@@ -210,18 +233,24 @@ model ProfileLanguage {
 }
 
 model PortfolioItem {
-  id          String          @id @default(uuid())
-  profileId   String
-  profile     MusicianProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
-  title       String
-  type        PortfolioType
-  url         String
-  duration    String?
-  genre       String?
-  description String?
-  playsCount  Int             @default(0)
-  featured    Boolean         @default(false)
-  createdAt   DateTime        @default(now())
+  id            String          @id @default(uuid())
+  profileId     String
+  profile       MusicianProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  title         String
+  type          PortfolioType
+  url           String
+  duration      String?
+  genre         String?
+  description   String?
+  audioKey      String?
+  lyricsText    String?
+  meterNotes    String?
+  productionBpm Int?
+  productionKey String?
+  stemsIncluded Boolean?
+  playsCount    Int             @default(0)
+  featured      Boolean         @default(false)
+  createdAt     DateTime        @default(now())
 
   @@index([profileId])
 }
@@ -247,22 +276,31 @@ model FavouritedMusician {
 }
 
 model CollaborationRequest {
-  id               String              @id @default(uuid())
-  senderId         String
-  recipientId      String
-  sender           User                @relation("SentRequests", fields: [senderId], references: [id], onDelete: Cascade)
-  recipient        User                @relation("ReceivedRequests", fields: [recipientId], references: [id], onDelete: Cascade)
-  projectTitle     String
-  projectConcept   String
-  targetGenre      String
-  roleRequested    String
-  collaborationType String             @default("REMOTE") // REMOTE, IN_STUDIO, HYBRID
-  referenceLink    String?
-  timeline         String?
-  status           CollabRequestStatus @default(PENDING)
-  responseMessage  String?
-  createdAt        DateTime            @default(now())
-  updatedAt        DateTime            @updatedAt
+  id                   String              @id @default(uuid())
+  senderId             String
+  recipientId          String
+  sender               User                @relation("SentRequests", fields: [senderId], references: [id], onDelete: Cascade)
+  recipient            User                @relation("ReceivedRequests", fields: [recipientId], references: [id], onDelete: Cascade)
+  projectTitle         String
+  projectConcept       String
+  targetGenre          String
+  roleRequested        String
+  collaborationType    String              @default("REMOTE") // REMOTE, IN_STUDIO, HYBRID
+  compensationType     String              @default("ROYALTY_SPLIT")
+  budget               String?
+  deadline             String?
+  expectedContribution String?
+  referenceLink        String?
+  timeline             String?
+  attachments          Json?
+  stems                Json?
+  timecodeComments     Json?
+  chatMessages         Json?
+  splitSheet           Json?
+  status               CollabRequestStatus @default(PENDING)
+  responseMessage      String?
+  createdAt            DateTime            @default(now())
+  updatedAt            DateTime            @updatedAt
 
   @@index([senderId])
   @@index([recipientId])

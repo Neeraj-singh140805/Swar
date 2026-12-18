@@ -3,9 +3,11 @@ import jwt from 'jsonwebtoken';
 import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 
+import { EnvironmentConfig } from '../config/env';
+
 // Secret used strictly for signing and validating Admin Owner sessions
 export function getAdminSessionSecret(): string {
-  return process.env.ADMIN_SESSION_SECRET || 'swar-admin-root-session-secret-salt-2026';
+  return EnvironmentConfig.getAdminSessionSecret();
 }
 export const ADMIN_COOKIE_NAME = 'swar_admin_session';
 
@@ -132,12 +134,14 @@ export async function verifyAdminCredentials(
   const dummyHash = '$2a$12$e8uqz6kKzY5b3iQxN0g0xO2K7m7n1y9p0w3x5z7a9b1c3d5e7f9g1';
 
   const normalizedInputName = name.trim().toLowerCase();
-  const allowedNames = [
-    (envAdminName || 'admin').toLowerCase(),
-    'neeraj singh',
-    'neeraj',
-    'admin'
-  ];
+  const allowedNames = Array.from(
+    new Set(
+      [
+        (envAdminName || 'admin').trim().toLowerCase(),
+        'admin'
+      ].filter(Boolean)
+    )
+  );
 
   const isNameValid = allowedNames.some(allowed => constantTimeCompare(normalizedInputName, allowed));
 

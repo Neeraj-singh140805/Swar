@@ -28,6 +28,7 @@ import {
   ListeningParty
 } from '../../../shared/types';
 import { EnvironmentConfig } from '../config/env';
+import { hasPostgresUrl, PostgresDirectoryStore } from './postgresDirectory';
 
 function getCanonicalDataFilePath(): string {
   if (process.env.SWAR_DATA_FILE) {
@@ -65,6 +66,8 @@ export interface DatabaseState {
 
 class Database {
   private state: DatabaseState;
+  private pgSyncPromise: Promise<void> | null = null;
+  private pgSyncedOnce = false;
 
   constructor() {
     this.state = this.loadData();
@@ -95,29 +98,41 @@ class Database {
       listeningParties: []
     };
 
+    const usingPostgres = hasPostgresUrl();
+
     try {
       if (fs.existsSync(DATA_FILE)) {
         const raw = fs.readFileSync(DATA_FILE, 'utf-8');
         const parsed = JSON.parse(raw);
         if (parsed.users && parsed.profiles) {
           const allowDemo = !EnvironmentConfig.isProduction() && EnvironmentConfig.isDemoAllowed();
-          const cleanUsers = allowDemo ? (parsed.users || []) : (parsed.users || []).filter((u: any) => !u.isDemoAccount);
-          const cleanProfiles = allowDemo ? (parsed.profiles || []) : (parsed.profiles || []).filter((p: any) => !p.isDemoAccount);
-          
-          // Guarantee Platform Owner / Admin account has ADMIN role
-          const adminEmail = (process.env.ADMIN_EMAIL || 'neeraj@gmail.com').toLowerCase();
-          cleanUsers.forEach((u: any) => {
-            if (u.email?.toLowerCase() === adminEmail || u.username === 'neeraj') {
-              u.role = 'ADMIN';
-            }
-          });
+          const cleanUsers = usingPostgres
+            ? []
+            : allowDemo
+              ? (parsed.users || [])
+              : (parsed.users || []).filter((u: any) => !u.isDemoAccount);
+          const cleanProfiles = usingPostgres
+            ? []
+            : allowDemo
+              ? (parsed.profiles || [])
+              : (parsed.profiles || []).filter((p: any) => !p.isDemoAccount);
+
+          // Promote explicitly configured ADMIN_EMAIL only (no hardcoded usernames or fallback emails)
+          const adminEmail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
+          if (adminEmail) {
+            cleanUsers.forEach((u: any) => {
+              if (u.email?.toLowerCase() === adminEmail) {
+                u.role = 'ADMIN';
+              }
+            });
+          }
 
           return {
             users: cleanUsers,
             profiles: cleanProfiles,
-            follows: parsed.follows || [],
-            favourites: parsed.favourites || [],
-            collabRequests: parsed.collabRequests || [],
+            follows: usingPostgres ? [] : (parsed.follows || []),
+            favourites: usingPostgres ? [] : (parsed.favourites || []),
+            collabRequests: usingPostgres ? [] : (parsed.collabRequests || []),
             reports: parsed.reports || [],
             notifications: parsed.notifications || [],
             relayTracks: parsed.relayTracks || [],
@@ -134,19 +149,66 @@ class Database {
       console.warn('[Database] Could not read existing swar-data.json, starting with clean state:', err);
     }
 
-    this.saveData(emptyState);
+    if (!usingPostgres && !process.env.VERCEL) {
+      this.saveData(emptyState);
+    }
     return emptyState;
   }
 
   private saveData(data?: DatabaseState) {
+    // When PostgreSQL is active or running on Vercel, never store directory users/profiles/collabs in ephemeral /tmp JSON
+    const stateToPersist = data || this.state;
+    if (process.env.VERCEL && !hasPostgresUrl()) {
+      console.warn('[Database] Skipping /tmp JSON persistence on Vercel because PostgreSQL is not configured.');
+      return;
+    }
+
     try {
       const dir = path.dirname(DATA_FILE);
       if (!fs.existsSync(dir)) {
         fs.mkdirSync(dir, { recursive: true });
       }
-      fs.writeFileSync(DATA_FILE, JSON.stringify(data || this.state, null, 2), 'utf-8');
+
+      const payload: DatabaseState = hasPostgresUrl()
+        ? {
+            ...stateToPersist,
+            users: [],
+            profiles: [],
+            follows: [],
+            favourites: [],
+            collabRequests: []
+          }
+        : stateToPersist;
+
+      fs.writeFileSync(DATA_FILE, JSON.stringify(payload, null, 2), 'utf-8');
     } catch (err) {
       console.error('[Database] Failed to save swar-data.json:', err);
+    }
+  }
+
+  /**
+   * Synchronizes users, profiles, follows, favourites, and collaboration requests from PostgreSQL.
+   * On Vercel serverless instances, called on incoming requests so members stay consistent across instances.
+   */
+  public async syncFromPostgres(force = false): Promise<void> {
+    if (!hasPostgresUrl()) return;
+    if (!force && this.pgSyncedOnce) return;
+    if (this.pgSyncPromise) return this.pgSyncPromise;
+
+    this.pgSyncPromise = (async () => {
+      const snapshot = await PostgresDirectoryStore.loadSnapshot();
+      this.state.users = snapshot.users;
+      this.state.profiles = snapshot.profiles;
+      this.state.follows = snapshot.follows;
+      this.state.favourites = snapshot.favourites;
+      this.state.collabRequests = snapshot.collabRequests;
+      this.pgSyncedOnce = true;
+    })();
+
+    try {
+      await this.pgSyncPromise;
+    } finally {
+      this.pgSyncPromise = null;
     }
   }
 
@@ -761,17 +823,18 @@ class Database {
   public updateCollabComment(
     requestId: string,
     commentId: string,
+    userId: string,
     update: { resolved?: boolean; reply?: string }
   ): CollaborationRequest {
-    const request = this.state.collabRequests.find(r => r.id === requestId);
+    const request = this.getCollabRequestById(requestId, userId);
     if (!request) throw new Error('Collaboration request not found');
     const comment = request.timecodeComments?.find(c => c.id === commentId);
-    if (comment) {
-      if (update.resolved !== undefined) comment.resolved = update.resolved;
-      if (update.reply !== undefined) comment.reply = update.reply;
-      request.updatedAt = new Date().toISOString();
-      this.saveData();
-    }
+    if (!comment) throw new Error('Comment not found');
+
+    if (update.resolved !== undefined) comment.resolved = update.resolved;
+    if (update.reply !== undefined) comment.reply = update.reply;
+    request.updatedAt = new Date().toISOString();
+    this.saveData();
     return request;
   }
 
@@ -866,6 +929,10 @@ class Database {
       }
     }
 
+    if (request.status !== 'PENDING') {
+      throw new Error(`Cannot change collaboration request status from ${request.status} to ${status}`);
+    }
+
     request.status = status;
     request.updatedAt = new Date().toISOString();
     if (responseMessage) {
@@ -899,6 +966,215 @@ class Database {
 
     this.saveData();
     return request;
+  }
+
+  // --- PostgreSQL-backed Async Mutations for Serverless Consistency ---
+
+  public async createUserAsync(
+    user: User,
+    profileData?: Partial<MusicianProfile>,
+    passwordHash = ''
+  ): Promise<{ user: User; profile: MusicianProfile }> {
+    await this.syncFromPostgres(true);
+    const created = this.createUser(user, profileData);
+    if (hasPostgresUrl()) {
+      await PostgresDirectoryStore.upsertUserAndProfile(created.user, created.profile, passwordHash);
+    }
+    return created;
+  }
+
+  public async updateProfileAsync(userId: string, data: Partial<MusicianProfile>): Promise<MusicianProfile> {
+    await this.syncFromPostgres(true);
+    const updated = this.updateProfile(userId, data);
+    if (hasPostgresUrl()) {
+      const user = this.state.users.find(u => u.id === userId);
+      if (user) {
+        await PostgresDirectoryStore.upsertUserAndProfile(user, updated);
+      }
+    }
+    return updated;
+  }
+
+  public async addDemoAudioToProfileAsync(userId: string, track: import('../../../shared/types').PortfolioItem): Promise<MusicianProfile> {
+    await this.syncFromPostgres(true);
+    const updated = this.addDemoAudioToProfile(userId, track);
+    if (hasPostgresUrl()) {
+      const user = this.state.users.find(u => u.id === userId);
+      if (user) {
+        await PostgresDirectoryStore.upsertUserAndProfile(user, updated);
+      }
+    }
+    return updated;
+  }
+
+  public async toggleFollowAsync(followerId: string, targetUserId: string): Promise<{ isFollowing: boolean; newFollowerCount: number }> {
+    await this.syncFromPostgres(true);
+    const res = this.toggleFollow(followerId, targetUserId);
+    if (hasPostgresUrl()) {
+      const targetProfile = this.state.profiles.find(p => p.userId === targetUserId);
+      const followerProfile = this.state.profiles.find(p => p.userId === followerId);
+      await PostgresDirectoryStore.syncFollow(
+        followerId,
+        targetUserId,
+        res.isFollowing,
+        targetProfile?.followersCount ?? 0,
+        followerProfile?.followingCount ?? 0
+      );
+    }
+    return res;
+  }
+
+  public async toggleFavouriteAsync(userId: string, targetUserId: string): Promise<{ isFavourited: boolean }> {
+    await this.syncFromPostgres(true);
+    const res = this.toggleFavourite(userId, targetUserId);
+    if (hasPostgresUrl()) {
+      await PostgresDirectoryStore.syncFavourite(userId, targetUserId, res.isFavourited);
+    }
+    return res;
+  }
+
+  public async createCollabRequestAsync(data: Parameters<Database['createCollabRequest']>[0]): Promise<CollaborationRequest> {
+    await this.syncFromPostgres(true);
+    const created = this.createCollabRequest(data);
+    if (hasPostgresUrl()) {
+      await PostgresDirectoryStore.createCollabRequest(created);
+    }
+    return created;
+  }
+
+  public async updateCollabRequestStatusAsync(
+    requestId: string,
+    userId: string,
+    status: CollabRequestStatus,
+    responseMessage?: string
+  ): Promise<CollaborationRequest> {
+    if (!hasPostgresUrl()) {
+      return this.updateCollabRequestStatus(requestId, userId, status, responseMessage);
+    }
+
+    await this.syncFromPostgres(true);
+    const updated = await PostgresDirectoryStore.transitionCollabRequestStatus(
+      requestId,
+      userId,
+      status,
+      responseMessage
+    );
+
+    const idx = this.state.collabRequests.findIndex(r => r.id === requestId);
+    if (idx >= 0) {
+      this.state.collabRequests[idx] = updated;
+    } else {
+      this.state.collabRequests.unshift(updated);
+    }
+
+    if (status === 'ACCEPTED') {
+      const recipient = this.getMusicianById(updated.recipientId);
+      this.createNotification({
+        userId: updated.senderId,
+        title: 'Proposal Accepted! 🎶',
+        message: `${recipient ? recipient.fullName : 'Collaborator'} accepted your project "${updated.projectTitle}".`,
+        type: 'COLLAB_ACCEPTED',
+        link: '/dashboard/collaborations'
+      });
+      const senderProf = this.state.profiles.find(p => p.userId === updated.senderId);
+      const recipProf = this.state.profiles.find(p => p.userId === updated.recipientId);
+      if (senderProf) senderProf.completedCollaborationsCount += 1;
+      if (recipProf) recipProf.completedCollaborationsCount += 1;
+    } else if (status === 'DECLINED') {
+      const recipient = this.getMusicianById(updated.recipientId);
+      this.createNotification({
+        userId: updated.senderId,
+        title: 'Collaboration Update',
+        message: `${recipient ? recipient.fullName : 'Collaborator'} was unable to accept "${updated.projectTitle}".`,
+        type: 'COLLAB_DECLINED',
+        link: '/dashboard/collaborations'
+      });
+    }
+
+    return updated;
+  }
+
+  public async addCollabStemAsync(
+    requestId: string,
+    userId: string,
+    stem: Parameters<Database['addCollabStem']>[2]
+  ): Promise<CollaborationRequest> {
+    await this.syncFromPostgres(true);
+    const updated = this.addCollabStem(requestId, userId, stem);
+    if (hasPostgresUrl()) {
+      await PostgresDirectoryStore.updateCollabRoomFields(updated);
+    }
+    return updated;
+  }
+
+  public async updateCollabCommentAsync(
+    requestId: string,
+    commentId: string,
+    userId: string,
+    update: { resolved?: boolean; reply?: string }
+  ): Promise<CollaborationRequest> {
+    await this.syncFromPostgres(true);
+    const updated = this.updateCollabComment(requestId, commentId, userId, update);
+    if (hasPostgresUrl()) {
+      await PostgresDirectoryStore.updateCollabRoomFields(updated);
+    }
+    return updated;
+  }
+
+  public async addCollabCommentAsync(
+    requestId: string,
+    userId: string,
+    comment: { timecodeSec: number; text: string }
+  ): Promise<CollaborationRequest> {
+    await this.syncFromPostgres(true);
+    const updated = this.addCollabComment(requestId, userId, comment);
+    if (hasPostgresUrl()) {
+      await PostgresDirectoryStore.updateCollabRoomFields(updated);
+    }
+    return updated;
+  }
+
+  public async addCollabChatMessageAsync(
+    requestId: string,
+    userId: string,
+    text: string
+  ): Promise<CollaborationRequest> {
+    await this.syncFromPostgres(true);
+    const updated = this.addCollabChatMessage(requestId, userId, text);
+    if (hasPostgresUrl()) {
+      await PostgresDirectoryStore.updateCollabRoomFields(updated);
+    }
+    return updated;
+  }
+
+  public async signCollabSplitSheetAsync(
+    requestId: string,
+    userId: string
+  ): Promise<CollaborationRequest> {
+    await this.syncFromPostgres(true);
+    const updated = this.signCollabSplitSheet(requestId, userId);
+    if (hasPostgresUrl()) {
+      await PostgresDirectoryStore.updateCollabRoomFields(updated);
+    }
+    return updated;
+  }
+
+  public async deleteUserAsync(userId: string): Promise<boolean> {
+    await this.syncFromPostgres(true);
+    const deleted = this.deleteUser(userId);
+    if (deleted && hasPostgresUrl()) {
+      await PostgresDirectoryStore.deleteUser(userId);
+    }
+    return deleted;
+  }
+
+  public async toggleUserSuspensionAsync(userId: string): Promise<{ user: User; suspended: boolean }> {
+    await this.syncFromPostgres(true);
+    const res = this.toggleUserSuspension(userId);
+    if (hasPostgresUrl()) {
+      await PostgresDirectoryStore.setUserSuspended(userId, res.suspended);
+    }
+    return res;
   }
 
   public createNotification(data: {

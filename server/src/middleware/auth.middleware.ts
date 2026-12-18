@@ -2,9 +2,8 @@ import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import { db } from '../db/database';
 import { UserRole } from '../../../shared/types';
+import { EnvironmentConfig } from '../config/env';
 import { getAdminSessionSecret } from './adminAuth.middleware';
-
-const JWT_SECRET = process.env.JWT_SECRET || 'swar-super-secret-key-production-ready-2026';
 
 export interface AuthenticatedRequest extends Request {
   user?: {
@@ -20,7 +19,7 @@ export interface AuthenticatedRequest extends Request {
 export function generateToken(user: { id: string; email: string; role: UserRole; username: string; fullName: string }): string {
   return jwt.sign(
     { id: user.id, email: user.email, role: user.role, username: user.username, fullName: user.fullName },
-    JWT_SECRET,
+    EnvironmentConfig.getJwtSecret(),
     { expiresIn: '7d' }
   );
 }
@@ -53,7 +52,7 @@ export function requireAuth(req: AuthenticatedRequest, res: Response, next: Next
   if (authHeader && authHeader.startsWith('Bearer ')) {
     const token = authHeader.split(' ')[1];
     try {
-      const decoded = jwt.verify(token, JWT_SECRET) as any;
+      const decoded = jwt.verify(token, EnvironmentConfig.getJwtSecret()) as any;
       req.user = decoded;
       next();
       return;
@@ -89,7 +88,7 @@ export function optionalAuth(req: AuthenticatedRequest, res: Response, next: Nex
   if (authHeader && authHeader.startsWith('Bearer ')) {
     const token = authHeader.split(' ')[1];
     try {
-      const decoded = jwt.verify(token, JWT_SECRET) as any;
+      const decoded = jwt.verify(token, EnvironmentConfig.getJwtSecret()) as any;
       req.user = decoded;
     } catch (err) {
       // Ignore invalid token and continue as guest

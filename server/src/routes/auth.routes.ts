@@ -1,6 +1,7 @@
 import { Router, Response } from 'express';
 import fs from 'fs';
 import path from 'path';
+import bcrypt from 'bcryptjs';
 import { db } from '../db/database';
 import { generateToken, requireAuth, AuthenticatedRequest } from '../middleware/auth.middleware';
 import { PortfolioItem, User } from '../../../shared/types';
@@ -9,7 +10,7 @@ import { EnvironmentConfig } from '../config/env';
 export const authRouter = Router();
 
 // Register new user
-authRouter.post('/register', (req, res: Response) => {
+authRouter.post('/register', async (req, res: Response) => {
   try {
     const { email, password, fullName, username, country, city, primaryProfession, bio, genres, favoriteGenres, skills } = req.body;
 
@@ -45,14 +46,15 @@ authRouter.post('/register', (req, res: Response) => {
       createdAt: new Date().toISOString()
     };
 
-    const { user, profile } = db.createUser(newUser, {
+    const passwordHash = await bcrypt.hash(String(password), 10);
+    const { user, profile } = await db.createUserAsync(newUser, {
       primaryProfession: primaryProfession || 'Independent Musician',
       professions: primaryProfession ? [primaryProfession] : ['Independent Musician'],
       bio: bio || 'Excited to be part of the SWAR music collective.',
       genres: genres || ['Indie'],
       favoriteGenres: newUser.favoriteGenres,
       skills: skills || ['Musician']
-    });
+    }, passwordHash);
 
     const token = generateToken(user);
 
@@ -181,7 +183,7 @@ authRouter.get('/me', requireAuth, (req: AuthenticatedRequest, res: Response) =>
 });
 
 // Update profile
-authRouter.put('/profile', requireAuth, (req: AuthenticatedRequest, res: Response) => {
+authRouter.put('/profile', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
   try {
     // Strictly sanitize payload to prevent role or privilege tampering
     const sanitizedBody = { ...req.body };
@@ -190,7 +192,7 @@ authRouter.put('/profile', requireAuth, (req: AuthenticatedRequest, res: Respons
     delete sanitizedBody.id;
     delete sanitizedBody.userId;
 
-    const updated = db.updateProfile(req.user!.id, sanitizedBody);
+    const updated = await db.updateProfileAsync(req.user!.id, sanitizedBody);
     const user = db.findUserById(req.user!.id);
     res.json({
       success: true,
@@ -206,7 +208,7 @@ authRouter.put('/profile', requireAuth, (req: AuthenticatedRequest, res: Respons
 });
 
 // Upload demo audio file during login / onboarding
-authRouter.post('/demo-audio', requireAuth, (req: AuthenticatedRequest, res: Response) => {
+authRouter.post('/demo-audio', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const { title, genre, duration, audioBase64, fileName } = req.body || {};
 
@@ -296,7 +298,7 @@ authRouter.post('/demo-audio', requireAuth, (req: AuthenticatedRequest, res: Res
       featured: true
     };
 
-    const updatedProfile = db.addDemoAudioToProfile(req.user!.id, newTrack);
+    const updatedProfile = await db.addDemoAudioToProfileAsync(req.user!.id, newTrack);
     const user = db.findUserById(req.user!.id);
 
     res.status(201).json({

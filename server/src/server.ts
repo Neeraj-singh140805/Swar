@@ -6,6 +6,11 @@ import fs from 'fs';
 dotenv.config({ path: path.resolve(__dirname, '../.env') });
 dotenv.config({ path: path.resolve(process.cwd(), '.env') });
 
+import { EnvironmentConfig } from './config/env';
+
+// Refuse to start if required JWT / Admin session signing secrets are missing
+EnvironmentConfig.assertRequiredSecrets();
+
 import express, { Request, Response } from 'express';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
@@ -23,6 +28,8 @@ import { dailyRouter } from './routes/daily.routes';
 import { relayRouter } from './routes/relay.routes';
 import { radioRouter } from './routes/radio.routes';
 import { engagementRouter } from './routes/engagement.routes';
+import { db } from './db/database';
+import { hasPostgresUrl } from './db/postgresDirectory';
 import { dailyScheduler } from './services/dailyScheduler';
 import { MatcherService } from './services/matcher.service';
 
@@ -84,6 +91,31 @@ app.get('/api/health', (req: Request, res: Response) => {
     version: '1.0.0-phase2',
     timestamp: new Date().toISOString()
   });
+});
+
+// Synchronize PostgreSQL directory & collaborations before API routes (ensures cross-instance persistence on Vercel)
+app.use('/api', async (req: Request, res: Response, next) => {
+  if (req.path === '/health') {
+    next();
+    return;
+  }
+  if (process.env.VERCEL && !hasPostgresUrl()) {
+    res.status(503).json({
+      success: false,
+      message: 'PostgreSQL DATABASE_URL is required for serverless directory and collaboration persistence.'
+    });
+    return;
+  }
+  try {
+    await db.syncFromPostgres(Boolean(process.env.VERCEL));
+    next();
+  } catch (err: any) {
+    console.error('[Server] PostgreSQL directory sync failed:', err);
+    res.status(503).json({
+      success: false,
+      message: 'Database connection unavailable. Please verify PostgreSQL configuration.'
+    });
+  }
 });
 
 // Mount API routes

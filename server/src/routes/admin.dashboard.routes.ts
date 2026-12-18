@@ -332,7 +332,7 @@ adminDashboardRouter.get('/users/:id', (req: AdminAuthenticatedRequest, res: Res
  * POST /api/admin/users/:id/verify
  * Toggle artist verified badge
  */
-adminDashboardRouter.post('/users/:id/verify', (req: AdminAuthenticatedRequest, res: Response) => {
+adminDashboardRouter.post('/users/:id/verify', async (req: AdminAuthenticatedRequest, res: Response) => {
   try {
     const { id } = req.params;
     const profile = db.findProfileByUserId(id);
@@ -342,7 +342,7 @@ adminDashboardRouter.post('/users/:id/verify', (req: AdminAuthenticatedRequest, 
     }
 
     profile.isVerified = !profile.isVerified;
-    db.updateProfile(id, { isVerified: profile.isVerified });
+    await db.updateProfileAsync(id, { isVerified: profile.isVerified });
 
     adminDb.logAudit({
       adminName: req.admin?.adminName || 'Admin',
@@ -366,10 +366,10 @@ adminDashboardRouter.post('/users/:id/verify', (req: AdminAuthenticatedRequest, 
 /**
  * POST /api/admin/users/:id/suspend
  */
-adminDashboardRouter.post('/users/:id/suspend', (req: AdminAuthenticatedRequest, res: Response) => {
+adminDashboardRouter.post('/users/:id/suspend', async (req: AdminAuthenticatedRequest, res: Response) => {
   try {
     const { id } = req.params;
-    const result = db.toggleUserSuspension(id);
+    const result = await db.toggleUserSuspensionAsync(id);
 
     adminDb.logAudit({
       adminName: req.admin?.adminName || 'Admin',
@@ -394,7 +394,7 @@ adminDashboardRouter.post('/users/:id/suspend', (req: AdminAuthenticatedRequest,
  * POST /api/admin/users/:id/reset
  * Reset spam profile contents
  */
-adminDashboardRouter.post('/users/:id/reset', (req: AdminAuthenticatedRequest, res: Response) => {
+adminDashboardRouter.post('/users/:id/reset', async (req: AdminAuthenticatedRequest, res: Response) => {
   try {
     const { id } = req.params;
     const profile = db.findProfileByUserId(id);
@@ -403,7 +403,7 @@ adminDashboardRouter.post('/users/:id/reset', (req: AdminAuthenticatedRequest, r
       return;
     }
 
-    db.updateProfile(id, {
+    await db.updateProfileAsync(id, {
       bio: 'Profile under community standard review.',
       tagline: 'Musician on SWAR',
       socialLinks: {}
@@ -431,11 +431,11 @@ adminDashboardRouter.post('/users/:id/reset', (req: AdminAuthenticatedRequest, r
  * DELETE /api/admin/users/:id
  * Delete spam user (Strip any attempt to change role)
  */
-adminDashboardRouter.delete('/users/:id', (req: AdminAuthenticatedRequest, res: Response) => {
+adminDashboardRouter.delete('/users/:id', async (req: AdminAuthenticatedRequest, res: Response) => {
   try {
     const { id } = req.params;
     const user = db.findUserById(id);
-    const deleted = db.deleteUser(id);
+    const deleted = await db.deleteUserAsync(id);
     if (!deleted) {
       res.status(404).json({ success: false, message: 'User not found or already deleted' });
       return;
@@ -564,7 +564,7 @@ adminDashboardRouter.get('/reports', (req: AdminAuthenticatedRequest, res: Respo
  * POST /api/admin/reports/:id/action
  * Resolve report with specific action (DISMISS | WARN | REMOVE_CONTENT | SUSPEND)
  */
-adminDashboardRouter.post('/reports/:id/action', (req: AdminAuthenticatedRequest, res: Response) => {
+adminDashboardRouter.post('/reports/:id/action', async (req: AdminAuthenticatedRequest, res: Response) => {
   try {
     const { id } = req.params;
     const { action, note } = req.body; // 'DISMISS' | 'WARN' | 'REMOVE_CONTENT' | 'SUSPEND'
@@ -576,7 +576,7 @@ adminDashboardRouter.post('/reports/:id/action', (req: AdminAuthenticatedRequest
     }
 
     if (action === 'SUSPEND' && report.targetId) {
-      db.toggleUserSuspension(report.targetId);
+      await db.toggleUserSuspensionAsync(report.targetId);
     }
 
     db.deleteReport(id);

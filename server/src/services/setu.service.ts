@@ -534,7 +534,7 @@ INSTRUCTIONS:
 
     // Consequential Action Execution: Send Collaboration Request
     if (actionType === 'SEND_COLLABORATION_PROPOSAL') {
-      const createdCollab = db.createCollabRequest({
+      const createdCollab = await db.createCollabRequestAsync({
         senderId: userId,
         recipientId: actionPayload.recipientId,
         projectTitle: actionPayload.projectTitle,

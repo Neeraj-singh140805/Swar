@@ -1,0 +1,91 @@
+{
+  "generatedAt": "2026-12-18T19:05:38.938Z",
+  "environment": {
+    "nodeVersion": "v25.9.0",
+    "platform": "darwin/arm64",
+    "storageMode": "Isolated local temp JSON (no DATABASE_URL configured)",
+    "baseUrl": "http://127.0.0.1:52596"
+  },
+  "results": [
+    {
+      "name": "Healthcheck",
+      "method": "GET",
+      "path": "/api/health",
+      "loadPattern": "100 total @ concurrency 10",
+      "requests": 100,
+      "concurrency": 10,
+      "failures": 0,
+      "minMs": 0.58,
+      "avgMs": 1.47,
+      "p50Ms": 1.22,
+      "p95Ms": 3.52,
+      "p99Ms": 6.01,
+      "maxMs": 6.59,
+      "throughputRps": 6500.24
+    },
+    {
+      "name": "Musician Directory Search",
+      "method": "GET",
+      "path": "/api/musicians?genre=Sufi",
+      "loadPattern": "100 total @ concurrency 10",
+      "requests": 100,
+      "concurrency": 10,
+      "failures": 0,
+      "minMs": 0.81,
+      "avgMs": 1.16,
+      "p50Ms": 0.95,
+      "p95Ms": 1.98,
+      "p99Ms": 2.02,
+      "maxMs": 2.07,
+      "throughputRps": 8452.88
+    },
+    {
+      "name": "Filter Options",
+      "method": "GET",
+      "path": "/api/musicians/filter-options",
+      "loadPattern": "100 total @ concurrency 10",
+      "requests": 100,
+      "concurrency": 10,
+      "failures": 0,
+      "minMs": 0.68,
+      "avgMs": 0.92,
+      "p50Ms": 0.89,
+      "p95Ms": 1.13,
+      "p99Ms": 1.14,
+      "maxMs": 1.14,
+      "throughputRps": 10309.06
+    },
+    {
+      "name": "Profile Lookup by Username",
+      "method": "GET",
+      "path": "/api/musicians/explore/bench_vocalist",
+      "loadPattern": "100 total @ concurrency 10",
+      "requests": 100,
+      "concurrency": 10,
+      "failures": 0,
+      "minMs": 0.64,
+      "avgMs": 0.8,
+      "p50Ms": 0.76,
+      "p95Ms": 1.02,
+      "p99Ms": 1.11,
+      "maxMs": 1.14,
+      "throughputRps": 12147.1
+    },
+    {
+      "name": "Authenticated Collab Requests",
+      "method": "GET",
+      "path": "/api/collaborations/requests",
+      "loadPattern": "100 total @ concurrency 10",
+      "requests": 100,
+      "concurrency": 10,
+      "failures": 0,
+      "minMs": 0.88,
+      "avgMs": 1.11,
+      "p50Ms": 1.07,
+      "p95Ms": 1.47,
+      "p99Ms": 1.57,
+      "maxMs": 1.6,
+      "throughputRps": 8845.68
+    }
+  ]
+}

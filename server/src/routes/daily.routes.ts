@@ -3,10 +3,10 @@ import { dailyDb } from '../db/daily.database';
 import { requireAuth, AuthenticatedRequest } from '../middleware/auth.middleware';
 import { db } from '../db/database';
 import { DailyEntry, QuizAttempt } from '../../../shared/types';
+import { EnvironmentConfig } from '../config/env';
 import jwt from 'jsonwebtoken';
 
 export const dailyRouter = Router();
-const JWT_SECRET = process.env.JWT_SECRET || 'swar-super-secret-key-production-ready-2026';
 
 // Helper to optionally extract user from token if present without failing
 function getOptionalUser(req: Request): any {
@@ -16,7 +16,7 @@ function getOptionalUser(req: Request): any {
       token = req.headers.authorization.split(' ')[1];
     }
     if (token) {
-      const decoded = jwt.verify(token, JWT_SECRET) as any;
+      const decoded = jwt.verify(token, EnvironmentConfig.getJwtSecret()) as any;
       if (decoded && decoded.id) {
         return db.findUserById(decoded.id);
       }

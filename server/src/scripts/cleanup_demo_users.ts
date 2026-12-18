@@ -5,7 +5,7 @@
  * 1. Creates an automatic timestamped backup: swar-data.json.bak.<timestamp>
  * 2. Purges all demo & fake accounts (ishaan_vocal, ananya_strings, devraj_beats, tara_songwriter, marcus_keys, jennie, etc.)
  * 3. Cleans orphaned follows, favourites, collaboration requests, and notifications
- * 4. Ensures the platform owner (process.env.ADMIN_EMAIL || 'neeraj@gmail.com') is assigned role: 'ADMIN'
+ * 4. Ensures the platform owner (process.env.ADMIN_EMAIL, if configured) is assigned role: 'ADMIN'
  * 5. Strictly preserves all real registered user accounts and their data
  */
 
@@ -13,7 +13,7 @@ import fs from 'fs';
 import path from 'path';
 
 const DATA_FILE = path.resolve(__dirname, '../../swar-data.json');
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'neeraj@gmail.com';
+const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
 
 const DEMO_USERNAMES = new Set([
   'ishaan_vocal',
@@ -64,7 +64,9 @@ export function runCleanup() {
     // Check if fake user
     if (isDemoId || isDemoUsername || isDemoEmail || isDemoFlag) {
       // Never delete admin owner
-      if (u.email !== ADMIN_EMAIL) {
+      if (ADMIN_EMAIL && u.email?.toLowerCase() !== ADMIN_EMAIL) {
+        demoUserIds.add(u.id);
+      } else if (!ADMIN_EMAIL) {
         demoUserIds.add(u.id);
       }
     }
@@ -78,16 +80,18 @@ export function runCleanup() {
 
   // 5. Promote or seed Admin/Owner account
   let adminFound = false;
-  remainingUsers.forEach((u: any) => {
-    if (u.email === ADMIN_EMAIL || u.username === 'neeraj') {
-      u.role = 'ADMIN';
-      adminFound = true;
-      console.log(`[Cleanup] 👑 Assigned role 'ADMIN' to platform owner account: ${u.email} (${u.username})`);
-    }
-  });
+  if (ADMIN_EMAIL) {
+    remainingUsers.forEach((u: any) => {
+      if (u.email?.toLowerCase() === ADMIN_EMAIL) {
+        u.role = 'ADMIN';
+        adminFound = true;
+        console.log(`[Cleanup] 👑 Assigned role 'ADMIN' to platform owner account: ${u.email} (${u.username})`);
+      }
+    });
 
-  if (!adminFound) {
-    console.log(`[Cleanup] Notice: Admin user with email ${ADMIN_EMAIL} was not found in users. Will be assigned upon login/signup.`);
+    if (!adminFound) {
+      console.log(`[Cleanup] Notice: Admin user with email ${ADMIN_EMAIL} was not found in users. Will be assigned upon login/signup.`);
+    }
   }
 
   // 6. Filter follows, favourites, collaboration requests, notifications

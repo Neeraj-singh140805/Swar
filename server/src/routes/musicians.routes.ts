@@ -115,12 +115,12 @@ musiciansRouter.get('/:id', optionalAuth, (req: AuthenticatedRequest, res: Respo
 });
 
 // Follow / Unfollow artist
-musiciansRouter.post('/:id/follow', requireAuth, (req: AuthenticatedRequest, res: Response) => {
+musiciansRouter.post('/:id/follow', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const targetUserId = req.params.id;
     const followerId = req.user!.id;
 
-    const result = db.toggleFollow(followerId, targetUserId);
+    const result = await db.toggleFollowAsync(followerId, targetUserId);
     res.json({
       success: true,
       message: result.isFollowing ? 'Followed artist' : 'Unfollowed artist',
@@ -132,12 +132,12 @@ musiciansRouter.post('/:id/follow', requireAuth, (req: AuthenticatedRequest, res
 });
 
 // Favourite / Unfavourite artist
-musiciansRouter.post('/:id/favourite', requireAuth, (req: AuthenticatedRequest, res: Response) => {
+musiciansRouter.post('/:id/favourite', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const targetUserId = req.params.id;
     const userId = req.user!.id;
 
-    const result = db.toggleFavourite(userId, targetUserId);
+    const result = await db.toggleFavouriteAsync(userId, targetUserId);
     res.json({
       success: true,
       message: result.isFavourited ? 'Saved to favourites' : 'Removed from favourites',
