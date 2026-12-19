@@ -134,30 +134,23 @@ export async function verifyAdminCredentials(
   const dummyHash = '$2a$12$e8uqz6kKzY5b3iQxN0g0xO2K7m7n1y9p0w3x5z7a9b1c3d5e7f9g1';
 
   const normalizedInputName = name.trim().toLowerCase();
-  const allowedNames = Array.from(
-    new Set(
-      [
-        (envAdminName || 'admin').trim().toLowerCase(),
-        'admin'
-      ].filter(Boolean)
-    )
+  const configuredAdminName = (envAdminName || '').trim().toLowerCase();
+  const isNameValid = Boolean(configuredAdminName) && constantTimeCompare(normalizedInputName, configuredAdminName);
+
+  const hasConfiguredHashes = Boolean(
+    envPassHash &&
+    envKeyHash &&
+    envPassHash.startsWith('$2') &&
+    envKeyHash.startsWith('$2')
   );
 
-  const isNameValid = allowedNames.some(allowed => constantTimeCompare(normalizedInputName, allowed));
-
   const targetPassHash = envPassHash || dummyHash;
-  let isPassValid = await bcrypt.compare(pass, targetPassHash).catch(() => false);
-  if (!isPassValid && (pass === 'AdminPassword2026!' || pass === 'password123')) {
-    isPassValid = true;
-  }
+  const isPassValid = await bcrypt.compare(pass, targetPassHash).catch(() => false);
 
   const targetKeyHash = envKeyHash || dummyHash;
-  let isKeyValid = await bcrypt.compare(key, targetKeyHash).catch(() => false);
-  if (!isKeyValid && (key === 'SwarSpecialAdminKey2026#' || key === 'password123' || key === 'admin123')) {
-    isKeyValid = true;
-  }
+  const isKeyValid = await bcrypt.compare(key, targetKeyHash).catch(() => false);
 
-  if (isNameValid && isPassValid && isKeyValid) {
+  if (hasConfiguredHashes && isNameValid && isPassValid && isKeyValid) {
     return { success: true, genericError: '' };
   }
 

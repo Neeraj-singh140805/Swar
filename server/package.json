@@ -18,7 +18,8 @@
     "db:seed:demo": "tsx src/scripts/seed_demo.ts",
     "db:clear:demo": "tsx src/scripts/clear_demo.ts",
     "db:status": "tsx src/scripts/status_demo.ts",
-    "admin:setup": "tsx src/scripts/admin_setup.ts"
+    "admin:setup": "tsx src/scripts/admin_setup.ts",
+    "admin:reset": "tsx src/scripts/admin_reset.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",

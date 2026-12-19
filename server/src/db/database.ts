@@ -117,16 +117,6 @@ class Database {
               ? (parsed.profiles || [])
               : (parsed.profiles || []).filter((p: any) => !p.isDemoAccount);
 
-          // Promote explicitly configured ADMIN_EMAIL only (no hardcoded usernames or fallback emails)
-          const adminEmail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
-          if (adminEmail) {
-            cleanUsers.forEach((u: any) => {
-              if (u.email?.toLowerCase() === adminEmail) {
-                u.role = 'ADMIN';
-              }
-            });
-          }
-
           return {
             users: cleanUsers,
             profiles: cleanProfiles,

@@ -68,16 +68,13 @@ async function resolveCatalogIdSafe(
   }
 }
 
-function mapPrismaUser(row: any): User {
-  const envAdminEmail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
-  const isConfiguredAdmin = Boolean(envAdminEmail && row.email?.toLowerCase() === envAdminEmail);
-
+export function mapPrismaUser(row: any): User {
   return {
     id: row.id,
     email: row.email,
     fullName: row.fullName,
     username: row.username,
-    role: (isConfiguredAdmin ? 'ADMIN' : row.role) as UserRole,
+    role: row.role as UserRole,
     country: row.country || 'India',
     city: row.city || 'Mumbai',
     avatarUrl: row.avatarUrl || undefined,

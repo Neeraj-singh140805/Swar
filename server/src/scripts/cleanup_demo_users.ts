@@ -5,15 +5,13 @@
  * 1. Creates an automatic timestamped backup: swar-data.json.bak.<timestamp>
  * 2. Purges all demo & fake accounts (ishaan_vocal, ananya_strings, devraj_beats, tara_songwriter, marcus_keys, jennie, etc.)
  * 3. Cleans orphaned follows, favourites, collaboration requests, and notifications
- * 4. Ensures the platform owner (process.env.ADMIN_EMAIL, if configured) is assigned role: 'ADMIN'
- * 5. Strictly preserves all real registered user accounts and their data
+ * 4. Strictly preserves all real registered user accounts and their data and roles
  */
 
 import fs from 'fs';
 import path from 'path';
 
 const DATA_FILE = path.resolve(__dirname, '../../swar-data.json');
-const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
 
 const DEMO_USERNAMES = new Set([
   'ishaan_vocal',
@@ -33,19 +31,19 @@ const DEMO_EMAILS = new Set([
   'jennie@gmail.com'
 ]);
 
-export function runCleanup() {
-  if (!fs.existsSync(DATA_FILE)) {
-    console.error(`[Cleanup] Error: Database file not found at ${DATA_FILE}`);
+export function runCleanup(dataFilePath = DATA_FILE) {
+  if (!fs.existsSync(dataFilePath)) {
+    console.error(`[Cleanup] Error: Database file not found at ${dataFilePath}`);
     process.exit(1);
   }
 
   // 1. Read existing data
-  const rawData = fs.readFileSync(DATA_FILE, 'utf-8');
+  const rawData = fs.readFileSync(dataFilePath, 'utf-8');
   const data = JSON.parse(rawData);
 
   // 2. Create timestamped backup file
   const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-  const backupFile = `${DATA_FILE}.bak.${timestamp}`;
+  const backupFile = `${dataFilePath}.bak.${timestamp}`;
   fs.writeFileSync(backupFile, rawData, 'utf-8');
   console.log(`[Cleanup] ✅ Safety backup created at: ${backupFile}`);
 
@@ -63,12 +61,7 @@ export function runCleanup() {
 
     // Check if fake user
     if (isDemoId || isDemoUsername || isDemoEmail || isDemoFlag) {
-      // Never delete admin owner
-      if (ADMIN_EMAIL && u.email?.toLowerCase() !== ADMIN_EMAIL) {
-        demoUserIds.add(u.id);
-      } else if (!ADMIN_EMAIL) {
-        demoUserIds.add(u.id);
-      }
+      demoUserIds.add(u.id);
     }
   });
 
@@ -78,23 +71,7 @@ export function runCleanup() {
   const remainingUsers = (data.users || []).filter((u: any) => !demoUserIds.has(u.id));
   const remainingProfiles = (data.profiles || []).filter((p: any) => !demoUserIds.has(p.userId) && !demoUserIds.has(p.id));
 
-  // 5. Promote or seed Admin/Owner account
-  let adminFound = false;
-  if (ADMIN_EMAIL) {
-    remainingUsers.forEach((u: any) => {
-      if (u.email?.toLowerCase() === ADMIN_EMAIL) {
-        u.role = 'ADMIN';
-        adminFound = true;
-        console.log(`[Cleanup] 👑 Assigned role 'ADMIN' to platform owner account: ${u.email} (${u.username})`);
-      }
-    });
-
-    if (!adminFound) {
-      console.log(`[Cleanup] Notice: Admin user with email ${ADMIN_EMAIL} was not found in users. Will be assigned upon login/signup.`);
-    }
-  }
-
-  // 6. Filter follows, favourites, collaboration requests, notifications
+  // 5. Filter follows, favourites, collaboration requests, notifications
   const remainingFollows = (data.follows || []).filter(
     (f: any) => !demoUserIds.has(f.followerId) && !demoUserIds.has(f.followingId)
   );
@@ -119,7 +96,7 @@ export function runCleanup() {
   data.collaborationRequests = remainingCollabs;
   data.notifications = remainingNotifications;
 
-  fs.writeFileSync(DATA_FILE, JSON.stringify(data, null, 2), 'utf-8');
+  fs.writeFileSync(dataFilePath, JSON.stringify(data, null, 2), 'utf-8');
 
   console.log('\n[Cleanup Summary]');
   console.log(`- Users: ${initialUsersCount} -> ${remainingUsers.length} (Removed ${initialUsersCount - remainingUsers.length})`);
