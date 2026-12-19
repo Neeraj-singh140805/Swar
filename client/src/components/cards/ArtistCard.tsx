@@ -170,7 +170,9 @@ export const ArtistCard: React.FC<ArtistCardProps> = ({ profile, onUpdate }) => 
   const availabilityConfig = {
     AVAILABLE: { label: 'Available Now', dot: 'bg-swar-brass', bg: 'bg-[#171614]/85 text-[#F0EADF] border-swar-brass/40' },
     OPEN_TO_COLLAB: { label: 'Open to Collab', dot: 'bg-[#9E5B68]', bg: 'bg-[#171614]/85 text-[#F0EADF] border-swar-burgundy/60' },
-    CURRENTLY_BUSY: { label: 'Currently Busy', dot: 'bg-[#8C8981]', bg: 'bg-[#171614]/85 text-[#8C8981] border-white/10' }
+    WEEKENDS_ONLY: { label: 'Weekend Sessions', dot: 'bg-swar-brass', bg: 'bg-[#171614]/85 text-[#F0EADF] border-swar-brass/30' },
+    CURRENTLY_BUSY: { label: 'Currently Busy', dot: 'bg-[#8C8981]', bg: 'bg-[#171614]/85 text-[#8C8981] border-white/10' },
+    BUSY: { label: 'In the Studio', dot: 'bg-[#8C8981]', bg: 'bg-[#171614]/85 text-[#8C8981] border-white/10' }
   }[profile.availability] || { label: 'Open to Collab', dot: 'bg-[#9E5B68]', bg: 'bg-[#171614]/85 text-[#F0EADF] border-swar-burgundy/60' };
 
   return (

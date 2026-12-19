@@ -388,7 +388,9 @@ export const ArtistDetailPage: React.FC = () => {
   const availabilityBadge = {
     AVAILABLE: { label: 'Available for Projects', dot: 'bg-emerald-400', color: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30' },
     OPEN_TO_COLLAB: { label: 'Open to Collaboration', dot: 'bg-amber-400', color: 'text-amber-400 bg-amber-500/10 border-amber-500/30' },
-    CURRENTLY_BUSY: { label: 'Currently Busy', dot: 'bg-slate-400', color: 'text-slate-400 bg-slate-500/10 border-slate-500/30' }
+    WEEKENDS_ONLY: { label: 'Weekend Sessions', dot: 'bg-amber-400', color: 'text-amber-400 bg-amber-500/10 border-amber-500/30' },
+    CURRENTLY_BUSY: { label: 'Currently Busy', dot: 'bg-slate-400', color: 'text-slate-400 bg-slate-500/10 border-slate-500/30' },
+    BUSY: { label: 'In the Studio', dot: 'bg-slate-400', color: 'text-slate-400 bg-slate-500/10 border-slate-500/30' }
   }[profile.availability] || { label: 'Open to Collab', dot: 'bg-amber-400', color: 'text-amber-400 bg-amber-500/10 border-amber-500/30' };
 
   const getCompensationLabel = (pref?: string) => {
@@ -588,11 +590,27 @@ export const ArtistDetailPage: React.FC = () => {
                           </button>
                           <button
                             type="button"
+                            onClick={() => handleChangeAvailability('WEEKENDS_ONLY')}
+                            className="w-full px-3 py-1.5 text-left text-xs font-semibold rounded-lg hover:bg-amber-500/10 text-amber-400 flex items-center gap-2 cursor-pointer"
+                          >
+                            <span className="w-2 h-2 rounded-full bg-amber-400" />
+                            <span>Weekend Sessions</span>
+                          </button>
+                          <button
+                            type="button"
                             onClick={() => handleChangeAvailability('CURRENTLY_BUSY')}
                             className="w-full px-3 py-1.5 text-left text-xs font-semibold rounded-lg hover:bg-white/[0.05] text-slate-400 flex items-center gap-2 cursor-pointer"
                           >
                             <span className="w-2 h-2 rounded-full bg-slate-400" />
                             <span>Currently Busy</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleChangeAvailability('BUSY')}
+                            className="w-full px-3 py-1.5 text-left text-xs font-semibold rounded-lg hover:bg-white/[0.05] text-slate-400 flex items-center gap-2 cursor-pointer"
+                          >
+                            <span className="w-2 h-2 rounded-full bg-slate-400" />
+                            <span>In the Studio</span>
                           </button>
                         </div>
                       )}

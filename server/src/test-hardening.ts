@@ -7,6 +7,10 @@ import dotenv from 'dotenv';
 
 dotenv.config({ path: path.resolve(__dirname, '../.env') });
 
+// Isolate hardening tests from live PostgreSQL so test users/collabs never touch production DB
+process.env.DATABASE_URL = '';
+process.env.DIRECT_URL = '';
+
 const tempDbPath = path.join('/tmp', `swar-hardening-test-${Date.now()}.json`);
 process.env.SWAR_DATA_FILE = tempDbPath;
 process.env.NODE_ENV = 'test';

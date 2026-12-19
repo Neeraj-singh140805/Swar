@@ -6,8 +6,8 @@ dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 dotenv.config({ path: path.resolve(process.cwd(), '.env') });
 
 import { prisma } from '../db/prisma';
-import { hasPostgresUrl, PostgresDirectoryStore } from '../db/postgresDirectory';
-import { CollaborationRequest, MusicianProfile, User } from '../../../shared/types';
+import { hasPostgresUrl } from '../db/postgresDirectory';
+import { executeJsonMigration, validateMigrationPayload } from '../db/migrationService';
 
 async function main() {
   if (!hasPostgresUrl()) {
@@ -27,67 +27,42 @@ async function main() {
   const raw = fs.readFileSync(jsonPath, 'utf-8');
   const parsed = JSON.parse(raw);
 
-  const users: User[] = (parsed.users || []).filter((u: any) => !u.isDemoAccount);
-  const profiles: MusicianProfile[] = (parsed.profiles || []).filter((p: any) => !p.isDemoAccount);
-  const follows: Array<{ followerId: string; followingId: string }> = parsed.follows || [];
-  const favourites: Array<{ userId: string; musicianId: string }> = parsed.favourites || [];
-  const collabRequests: CollaborationRequest[] = parsed.collabRequests || [];
-
-  const migratedUserIds = new Set<string>();
-  let profileCount = 0;
-
-  for (const user of users) {
-    const profile = profiles.find((p) => p.userId === user.id);
-    if (!profile) continue;
-    await PostgresDirectoryStore.upsertUserAndProfile(user, profile);
-    migratedUserIds.add(user.id);
-    profileCount++;
+  // Run full pre-flight validation before starting transaction
+  const validation = validateMigrationPayload(parsed);
+  for (const warning of validation.warnings) {
+    console.warn(`⚠️  ${warning}`);
   }
-
-  let followCount = 0;
-  for (const f of follows) {
-    if (!migratedUserIds.has(f.followerId) || !migratedUserIds.has(f.followingId)) continue;
-    await prisma.follow.upsert({
-      where: { followerId_followingId: { followerId: f.followerId, followingId: f.followingId } },
-      update: {},
-      create: { followerId: f.followerId, followingId: f.followingId }
-    });
-    followCount++;
-  }
-
-  let favCount = 0;
-  for (const fav of favourites) {
-    if (!migratedUserIds.has(fav.userId) || !migratedUserIds.has(fav.musicianId)) continue;
-    await prisma.favouritedMusician.upsert({
-      where: { userId_musicianId: { userId: fav.userId, musicianId: fav.musicianId } },
-      update: {},
-      create: { userId: fav.userId, musicianId: fav.musicianId }
-    });
-    favCount++;
-  }
-
-  let collabCount = 0;
-  for (const req of collabRequests) {
-    if (!migratedUserIds.has(req.senderId) || !migratedUserIds.has(req.recipientId)) continue;
-    const exists = await prisma.collaborationRequest.findUnique({ where: { id: req.id } });
-    if (!exists) {
-      await PostgresDirectoryStore.createCollabRequest(req);
-      collabCount++;
+  if (!validation.valid) {
+    console.error('❌ Pre-flight validation failed. Zero database writes performed:');
+    for (const err of validation.errors) {
+      console.error(`   - ${err}`);
     }
+    process.exit(1);
   }
 
-  console.log('✅ PostgreSQL directory migration complete:', {
-    users: migratedUserIds.size,
-    profiles: profileCount,
-    follows: followCount,
-    favourites: favCount,
-    collabRequests: collabCount
-  });
+  if (process.argv.includes('--dry-run')) {
+    console.log('✅ Dry-run validation passed (zero database writes performed):', {
+      users: validation.plan.userProfiles.length,
+      profiles: validation.plan.userProfiles.length,
+      follows: validation.plan.follows.length,
+      favourites: validation.plan.favourites.length,
+      collabRequests: validation.plan.collabRequests.length,
+      notifications: validation.plan.notifications.length,
+      skippedOrphanedFollows: validation.plan.skippedOrphanedFollows,
+      skippedOrphanedFavourites: validation.plan.skippedOrphanedFavourites,
+      skippedOrphanedNotifications: validation.plan.skippedOrphanedNotifications,
+      normalizedSlugs: validation.plan.normalizedSlugs
+    });
+    return;
+  }
+
+  const summary = await executeJsonMigration(parsed);
+  console.log('✅ Atomic PostgreSQL migration complete:', summary);
 }
 
 main()
   .catch((err) => {
-    console.error('❌ Migration failed:', err);
+    console.error('❌ Migration aborted cleanly (transaction rolled back):', err?.message || err);
     process.exit(1);
   })
   .finally(async () => {

@@ -137,6 +137,8 @@ export class MatcherService {
       // 6. Experience & Availability
       if (candidate.availability === 'AVAILABLE' || candidate.availability === 'OPEN_TO_COLLAB') {
         score += 5;
+      } else if (candidate.availability === 'WEEKENDS_ONLY') {
+        score += 3;
       }
 
       // Clamp score cleanly between 72% and 98%

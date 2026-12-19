@@ -16,7 +16,7 @@ export function hasPostgresUrl(): boolean {
   return url.startsWith('postgres://') || url.startsWith('postgresql://');
 }
 
-function makeSlug(value: string): string {
+export function makeSlug(value: string): string {
   return (
     value
       .toLowerCase()
@@ -24,6 +24,48 @@ function makeSlug(value: string): string {
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-+|-+$/g, '') || value.toLowerCase().trim()
   );
+}
+
+/**
+ * Deduplicates catalog labels by a canonical key (e.g. slug or lowercase name)
+ * while preserving the first human-readable capitalization.
+ */
+export function dedupeCatalogEntries(
+  values: string[] | undefined,
+  canonicalKeyFn: (value: string) => string
+): Array<{ name: string; key: string }> {
+  const seen = new Map<string, string>();
+  for (const raw of values || []) {
+    const clean = typeof raw === 'string' ? raw.trim() : '';
+    if (!clean) continue;
+    const key = canonicalKeyFn(clean);
+    if (!key || seen.has(key)) continue;
+    seen.set(key, clean);
+  }
+  return Array.from(seen.entries()).map(([key, name]) => ({ key, name }));
+}
+
+async function resolveCatalogIdSafe(
+  findExisting: () => Promise<{ id: string } | null>,
+  createOrUpsert: () => Promise<{ id: string }>
+): Promise<string> {
+  const existing = await findExisting();
+  if (existing) {
+    return existing.id;
+  }
+  try {
+    const created = await createOrUpsert();
+    return created.id;
+  } catch (err: any) {
+    // Handle concurrent inserts racing on unique name/slug without failing the transaction
+    if (err?.code === 'P2002') {
+      const raced = await findExisting();
+      if (raced) {
+        return raced.id;
+      }
+    }
+    throw err;
+  }
 }
 
 function mapPrismaUser(row: any): User {
@@ -197,62 +239,54 @@ function mapPrismaCollabRequest(row: any): CollaborationRequest {
   };
 }
 
-async function syncProfileJoinTables(
+export async function syncProfileJoinTables(
   tx: Prisma.TransactionClient,
   profileId: string,
   profile: MusicianProfile
 ): Promise<void> {
-  const uniqueNames = (arr?: string[]) =>
-    Array.from(new Set((arr || []).map((v) => v.trim()).filter(Boolean)));
-
-  const profNames = uniqueNames(
+  const profEntries = dedupeCatalogEntries(
     profile.professions && profile.professions.length > 0
       ? profile.professions
-      : [profile.primaryProfession]
+      : [profile.primaryProfession],
+    makeSlug
   );
   await tx.profileProfession.deleteMany({ where: { profileId } });
-  for (const name of profNames) {
-    const slug = makeSlug(name);
-    const prof = await tx.profession.upsert({
-      where: { name },
-      update: {},
-      create: { name, slug }
-    });
-    await tx.profileProfession.create({ data: { profileId, professionId: prof.id } });
+  for (const { name, key: slug } of profEntries) {
+    const profId = await resolveCatalogIdSafe(
+      () => tx.profession.findFirst({ where: { OR: [{ slug }, { name: { equals: name, mode: 'insensitive' } }] }, select: { id: true } }),
+      () => tx.profession.upsert({ where: { slug }, update: {}, create: { name, slug }, select: { id: true } })
+    );
+    await tx.profileProfession.create({ data: { profileId, professionId: profId } });
   }
 
-  const genreNames = uniqueNames(profile.genres);
+  const genreEntries = dedupeCatalogEntries(profile.genres, makeSlug);
   await tx.profileGenre.deleteMany({ where: { profileId } });
-  for (const name of genreNames) {
-    const slug = makeSlug(name);
-    const genre = await tx.genre.upsert({
-      where: { name },
-      update: {},
-      create: { name, slug }
-    });
-    await tx.profileGenre.create({ data: { profileId, genreId: genre.id } });
+  for (const { name, key: slug } of genreEntries) {
+    const genreId = await resolveCatalogIdSafe(
+      () => tx.genre.findFirst({ where: { OR: [{ slug }, { name: { equals: name, mode: 'insensitive' } }] }, select: { id: true } }),
+      () => tx.genre.upsert({ where: { slug }, update: {}, create: { name, slug }, select: { id: true } })
+    );
+    await tx.profileGenre.create({ data: { profileId, genreId } });
   }
 
-  const skillNames = uniqueNames(profile.skills);
+  const skillEntries = dedupeCatalogEntries(profile.skills, (v) => v.toLowerCase());
   await tx.profileSkill.deleteMany({ where: { profileId } });
-  for (const name of skillNames) {
-    const skill = await tx.skill.upsert({
-      where: { name },
-      update: {},
-      create: { name }
-    });
-    await tx.profileSkill.create({ data: { profileId, skillId: skill.id } });
+  for (const { name } of skillEntries) {
+    const skillId = await resolveCatalogIdSafe(
+      () => tx.skill.findFirst({ where: { name: { equals: name, mode: 'insensitive' } }, select: { id: true } }),
+      () => tx.skill.upsert({ where: { name }, update: {}, create: { name }, select: { id: true } })
+    );
+    await tx.profileSkill.create({ data: { profileId, skillId } });
   }
 
-  const langNames = uniqueNames(profile.languages);
+  const langEntries = dedupeCatalogEntries(profile.languages, (v) => v.toLowerCase());
   await tx.profileLanguage.deleteMany({ where: { profileId } });
-  for (const name of langNames) {
-    const lang = await tx.language.upsert({
-      where: { name },
-      update: {},
-      create: { name }
-    });
-    await tx.profileLanguage.create({ data: { profileId, languageId: lang.id } });
+  for (const { name } of langEntries) {
+    const languageId = await resolveCatalogIdSafe(
+      () => tx.language.findFirst({ where: { name: { equals: name, mode: 'insensitive' } }, select: { id: true } }),
+      () => tx.language.upsert({ where: { name }, update: {}, create: { name }, select: { id: true } })
+    );
+    await tx.profileLanguage.create({ data: { profileId, languageId } });
   }
 
   if (Array.isArray(profile.portfolio)) {
@@ -342,9 +376,10 @@ export class PostgresDirectoryStore {
   public static async upsertUserAndProfile(
     user: User,
     profile: MusicianProfile,
-    passwordHash = ''
+    passwordHash = '',
+    txClient?: Prisma.TransactionClient
   ): Promise<void> {
-    await prisma.$transaction(async (tx) => {
+    const run = async (tx: Prisma.TransactionClient) => {
       await tx.user.upsert({
         where: { id: user.id },
         update: {
@@ -471,7 +506,13 @@ export class PostgresDirectoryStore {
       });
 
       await syncProfileJoinTables(tx, savedProfile.id, profile);
-    });
+    };
+
+    if (txClient) {
+      await run(txClient);
+    } else {
+      await prisma.$transaction(run);
+    }
   }
 
   public static async deleteUser(userId: string): Promise<void> {
@@ -539,8 +580,12 @@ export class PostgresDirectoryStore {
     }
   }
 
-  public static async createCollabRequest(req: CollaborationRequest): Promise<void> {
-    await prisma.collaborationRequest.create({
+  public static async createCollabRequest(
+    req: CollaborationRequest,
+    txClient?: Prisma.TransactionClient
+  ): Promise<void> {
+    const client = txClient || prisma;
+    await client.collaborationRequest.create({
       data: {
         id: req.id,
         senderId: req.senderId,

@@ -63,7 +63,9 @@ const AVAILABILITY_OPTIONS = [
   { value: 'ALL', label: 'All Availability' },
   { value: 'AVAILABLE', label: 'Available Now' },
   { value: 'OPEN_TO_COLLAB', label: 'Open to Collab' },
-  { value: 'CURRENTLY_BUSY', label: 'Currently Busy' }
+  { value: 'WEEKENDS_ONLY', label: 'Weekend Sessions' },
+  { value: 'CURRENTLY_BUSY', label: 'Currently Busy' },
+  { value: 'BUSY', label: 'In the Studio / Busy' }
 ];
 
 const SORT_OPTIONS = [

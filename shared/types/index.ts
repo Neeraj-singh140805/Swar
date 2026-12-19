@@ -1,6 +1,11 @@
 export type UserRole = 'USER' | 'ADMIN' | 'OWNER';
 
-export type AvailabilityStatus = 'AVAILABLE' | 'OPEN_TO_COLLAB' | 'CURRENTLY_BUSY';
+export type AvailabilityStatus =
+  | 'AVAILABLE'
+  | 'OPEN_TO_COLLAB'
+  | 'WEEKENDS_ONLY'
+  | 'CURRENTLY_BUSY'
+  | 'BUSY';
 
 export type ExperienceLevel = 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED' | 'PROFESSIONAL' | 'MASTER';
 

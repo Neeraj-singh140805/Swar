@@ -11,6 +11,7 @@
     "test:real-data": "tsx src/test-real-data.ts",
     "test:evals": "tsx src/evals/metrics.test.ts",
     "test:security": "tsx src/test-hardening.ts",
+    "test:migration": "tsx src/test-migration.ts",
     "evaluate:setu": "tsx src/evals/runner.ts",
     "benchmark:api": "tsx src/scripts/benchmark_api.ts",
     "db:migrate:pg": "tsx src/scripts/migrate_json_to_postgres.ts",
