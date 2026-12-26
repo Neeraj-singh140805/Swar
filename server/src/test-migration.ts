@@ -6,7 +6,8 @@ import {
   MigrationValidationError,
   validateMigrationPayload
 } from './db/migrationService';
-import { makeSlug, syncProfileJoinTables } from './db/postgresDirectory';
+import { INTERACTIVE_TX_OPTIONS, makeSlug, PostgresDirectoryStore, syncProfileJoinTables } from './db/postgresDirectory';
+import { prisma } from './db/prisma';
 
 /**
  * Isolated in-memory transactional store simulating Prisma delegates + rollback
@@ -607,6 +608,221 @@ async function run() {
       res.plan.normalizedSlugs.some((s) => s.table === 'Genre' && s.slug === 'classical-fusion'),
       'Should detect and normalize Classical Fusion / Classical fusion onto classical-fusion'
     );
+  });
+
+  await test('10. Batched syncProfileJoinTables uses findMany/createMany and interactive tx timeout >= 30s', async () => {
+    assert.ok(INTERACTIVE_TX_OPTIONS.timeout >= 30000, 'Interactive transaction timeout must be >= 30000ms');
+    assert.ok(INTERACTIVE_TX_OPTIONS.maxWait >= 10000, 'Interactive transaction maxWait must be >= 10000ms');
+
+    let findManyCalls = 0;
+    let createManyCalls = 0;
+    let legacyCreateCalls = 0;
+
+    const existingGenres = new Map([['indie', { id: 'genre-1', slug: 'indie', name: 'Indie' }]]);
+    const existingProfs = new Map([['vocalist', { id: 'prof-1', slug: 'vocalist', name: 'Vocalist' }]]);
+    const existingSkills = new Map([['vocals', { id: 'skill-1', name: 'Vocals' }]]);
+    const existingLangs = new Map([['hindi', { id: 'lang-1', name: 'Hindi' }]]);
+
+    const joinInserts: Record<string, any[]> = {
+      profileProfession: [],
+      profileGenre: [],
+      profileSkill: [],
+      profileLanguage: [],
+      portfolioItem: []
+    };
+
+    const makeBatchCatalog = (rows: Map<string, any>, hasSlug: boolean) => ({
+      findMany: async () => {
+        findManyCalls++;
+        return Array.from(rows.values());
+      },
+      findFirst: async () => null,
+      upsert: async ({ create }: any) => {
+        const key = hasSlug ? create.slug : create.name.toLowerCase();
+        const created = { id: `new-${key}`, ...create };
+        rows.set(key, created);
+        return created;
+      }
+    });
+
+    const makeBatchJoin = (bucket: string) => ({
+      deleteMany: async () => {},
+      createMany: async ({ data }: any) => {
+        createManyCalls++;
+        joinInserts[bucket].push(...data);
+      },
+      create: async () => {
+        legacyCreateCalls++;
+      }
+    });
+
+    const batchTx: any = {
+      profession: makeBatchCatalog(existingProfs, true),
+      genre: makeBatchCatalog(existingGenres, true),
+      skill: makeBatchCatalog(existingSkills, false),
+      language: makeBatchCatalog(existingLangs, false),
+      profileProfession: makeBatchJoin('profileProfession'),
+      profileGenre: makeBatchJoin('profileGenre'),
+      profileSkill: makeBatchJoin('profileSkill'),
+      profileLanguage: makeBatchJoin('profileLanguage'),
+      portfolioItem: makeBatchJoin('portfolioItem')
+    };
+
+    await syncProfileJoinTables(batchTx, 'prof-batch-1', {
+      id: 'prof-batch-1',
+      userId: 'u-batch-1',
+      fullName: 'Himanshu',
+      username: 'himanshu',
+      avatarUrl: '',
+      coverUrl: '',
+      tagline: '',
+      primaryProfession: 'Vocalist',
+      professions: ['Vocalist'],
+      genres: ['Indie', 'Ambient Pop'],
+      skills: ['Vocals'],
+      languages: ['Hindi'],
+      bio: 'Bio',
+      experienceLevel: 'INTERMEDIATE',
+      yearsOfExperience: 2,
+      country: 'India',
+      city: 'Mumbai',
+      availability: 'AVAILABLE',
+      remoteAvailable: true,
+      isDemoAccount: false,
+      isVerified: false,
+      socialLinks: {},
+      portfolio: [],
+      endorsements: [],
+      achievements: [],
+      completedCollaborationsCount: 0,
+      followersCount: 0,
+      followingCount: 0,
+      updatedAt: new Date().toISOString()
+    });
+
+    assert.strictEqual(findManyCalls, 4, 'Should batch-lookup all 4 catalog tables via findMany');
+    assert.strictEqual(createManyCalls, 4, 'Should bulk-insert non-empty join tables via createMany');
+    assert.strictEqual(legacyCreateCalls, 0, 'Should not invoke per-row create() when createMany is supported');
+    assert.strictEqual(joinInserts.profileGenre.length, 2, 'Both existing and new genres should be linked');
+  });
+
+  await test('11. Live PostgresDirectoryStore.upsertUserAndProfile uses non-interactive batch $transaction([...])', async () => {
+    const origTx = prisma.$transaction;
+    const origProfileFindUnique = prisma.musicianProfile.findUnique;
+    const origUserUpsert = prisma.user.upsert;
+    const origProfileUpsert = prisma.musicianProfile.upsert;
+    const origProfDel = prisma.profileProfession.deleteMany;
+    const origGenreDel = prisma.profileGenre.deleteMany;
+    const origSkillDel = prisma.profileSkill.deleteMany;
+    const origLangDel = prisma.profileLanguage.deleteMany;
+    const origProfIns = prisma.profileProfession.createMany;
+    const origGenreIns = prisma.profileGenre.createMany;
+    const origSkillIns = prisma.profileSkill.createMany;
+    const origLangIns = prisma.profileLanguage.createMany;
+    const origPortDel = prisma.portfolioItem.deleteMany;
+    const origProfFindMany = prisma.profession.findMany;
+    const origGenreFindMany = prisma.genre.findMany;
+    const origSkillFindMany = prisma.skill.findMany;
+    const origLangFindMany = prisma.language.findMany;
+
+    let txWasArray = false;
+    let txOpCount = 0;
+
+    try {
+      (prisma.musicianProfile as any).findUnique = async () => null;
+      (prisma.profession as any).findMany = async () => [{ id: 'p-1', slug: 'independent-musician', name: 'Independent Musician' }];
+      (prisma.genre as any).findMany = async () => [{ id: 'g-1', slug: 'indie', name: 'Indie' }];
+      (prisma.skill as any).findMany = async () => [{ id: 's-1', name: 'Musician' }];
+      (prisma.language as any).findMany = async () => [{ id: 'l-1', name: 'Hindi' }];
+
+      (prisma.user as any).upsert = (args: any) => ({ op: 'user.upsert', args });
+      (prisma.musicianProfile as any).upsert = (args: any) => ({ op: 'profile.upsert', args });
+      (prisma.profileProfession as any).deleteMany = (args: any) => ({ op: 'pp.del', args });
+      (prisma.profileGenre as any).deleteMany = (args: any) => ({ op: 'pg.del', args });
+      (prisma.profileSkill as any).deleteMany = (args: any) => ({ op: 'ps.del', args });
+      (prisma.profileLanguage as any).deleteMany = (args: any) => ({ op: 'pl.del', args });
+      (prisma.profileProfession as any).createMany = (args: any) => ({ op: 'pp.ins', args });
+      (prisma.profileGenre as any).createMany = (args: any) => ({ op: 'pg.ins', args });
+      (prisma.profileSkill as any).createMany = (args: any) => ({ op: 'ps.ins', args });
+      (prisma.profileLanguage as any).createMany = (args: any) => ({ op: 'pl.ins', args });
+      (prisma.portfolioItem as any).deleteMany = (args: any) => ({ op: 'port.del', args });
+
+      (prisma as any).$transaction = async (arg: any) => {
+        if (typeof arg === 'function') {
+          throw new Error('Interactive callback $transaction must NOT be used when txClient is omitted');
+        }
+        txWasArray = Array.isArray(arg);
+        txOpCount = Array.isArray(arg) ? arg.length : 0;
+        return [];
+      };
+
+      await PostgresDirectoryStore.upsertUserAndProfile(
+        {
+          id: 'u-batch-live',
+          email: 'meeraa@gmail.com',
+          fullName: 'meera',
+          username: 'meeraa',
+          role: 'USER',
+          country: 'India',
+          city: 'Mumbai',
+          favoriteGenres: ['Indie'],
+          createdAt: new Date().toISOString()
+        },
+        {
+          id: 'prof-batch-live',
+          userId: 'u-batch-live',
+          fullName: 'meera',
+          username: 'meeraa',
+          avatarUrl: '',
+          coverUrl: '',
+          tagline: '',
+          primaryProfession: 'Independent Musician',
+          professions: ['Independent Musician'],
+          genres: ['Indie'],
+          skills: ['Musician'],
+          languages: ['Hindi'],
+          bio: 'Bio',
+          experienceLevel: 'INTERMEDIATE',
+          yearsOfExperience: 2,
+          country: 'India',
+          city: 'Mumbai',
+          availability: 'AVAILABLE',
+          remoteAvailable: true,
+          isDemoAccount: false,
+          isVerified: false,
+          socialLinks: {},
+          portfolio: [],
+          endorsements: [],
+          achievements: [],
+          completedCollaborationsCount: 0,
+          followersCount: 0,
+          followingCount: 0,
+          updatedAt: new Date().toISOString()
+        },
+        'hashed-pw'
+      );
+
+      assert.strictEqual(txWasArray, true, 'Must commit via array batch $transaction([...])');
+      assert.strictEqual(txOpCount, 11, 'Expected user+profile+4 deletes+4 createMany+portfolio deleteMany');
+    } finally {
+      (prisma as any).$transaction = origTx;
+      (prisma.musicianProfile as any).findUnique = origProfileFindUnique;
+      (prisma.user as any).upsert = origUserUpsert;
+      (prisma.musicianProfile as any).upsert = origProfileUpsert;
+      (prisma.profileProfession as any).deleteMany = origProfDel;
+      (prisma.profileGenre as any).deleteMany = origGenreDel;
+      (prisma.profileSkill as any).deleteMany = origSkillDel;
+      (prisma.profileLanguage as any).deleteMany = origLangDel;
+      (prisma.profileProfession as any).createMany = origProfIns;
+      (prisma.profileGenre as any).createMany = origGenreIns;
+      (prisma.profileSkill as any).createMany = origSkillIns;
+      (prisma.profileLanguage as any).createMany = origLangIns;
+      (prisma.portfolioItem as any).deleteMany = origPortDel;
+      (prisma.profession as any).findMany = origProfFindMany;
+      (prisma.genre as any).findMany = origGenreFindMany;
+      (prisma.skill as any).findMany = origSkillFindMany;
+      (prisma.language as any).findMany = origLangFindMany;
+    }
   });
 
   console.log(`\n🎉 MIGRATION SAFETY TEST SUMMARY: ${passed} / ${total} PASSED`);

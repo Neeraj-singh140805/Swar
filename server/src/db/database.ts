@@ -968,7 +968,15 @@ class Database {
     await this.syncFromPostgres(true);
     const created = this.createUser(user, profileData);
     if (hasPostgresUrl()) {
-      await PostgresDirectoryStore.upsertUserAndProfile(created.user, created.profile, passwordHash);
+      try {
+        await PostgresDirectoryStore.upsertUserAndProfile(created.user, created.profile, passwordHash);
+      } catch (err) {
+        // Revert optimistic in-memory state if PostgreSQL transaction fails
+        this.state.users = this.state.users.filter(u => u.id !== created.user.id);
+        this.state.profiles = this.state.profiles.filter(p => p.id !== created.profile.id);
+        this.saveData();
+        throw err;
+      }
     }
     return created;
   }

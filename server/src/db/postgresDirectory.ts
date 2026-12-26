@@ -11,6 +11,11 @@ import {
 } from '../../../shared/types';
 import { EnvironmentConfig } from '../config/env';
 
+export const INTERACTIVE_TX_OPTIONS = {
+  maxWait: 10000,
+  timeout: 30000
+} as const;
+
 export function hasPostgresUrl(): boolean {
   const url = (process.env.DATABASE_URL || '').trim();
   return url.startsWith('postgres://') || url.startsWith('postgresql://');
@@ -236,81 +241,264 @@ function mapPrismaCollabRequest(row: any): CollaborationRequest {
   };
 }
 
+type CatalogEntry = { name: string; key: string };
+
+async function insertJoinRows(
+  delegate: any,
+  rows: Array<Record<string, any>>
+): Promise<void> {
+  if (rows.length === 0) return;
+  if (typeof delegate.createMany === 'function') {
+    await delegate.createMany({ data: rows, skipDuplicates: true });
+    return;
+  }
+  await Promise.all(rows.map((data) => delegate.create({ data })));
+}
+
+async function resolveSlugCatalogIds(
+  delegate: any,
+  entries: CatalogEntry[]
+): Promise<string[]> {
+  if (entries.length === 0) return [];
+
+  const resolvedByKey = new Map<string, string>();
+  if (typeof delegate.findMany === 'function') {
+    const slugs = entries.map((e) => e.key);
+    const existingRows = await delegate.findMany({
+      where: {
+        OR: [
+          { slug: { in: slugs } },
+          ...entries.map((e) => ({ name: { equals: e.name, mode: 'insensitive' as const } }))
+        ]
+      },
+      select: { id: true, slug: true, name: true }
+    });
+    for (const row of existingRows || []) {
+      const slugKey = typeof row.slug === 'string' ? row.slug : '';
+      const nameSlugKey = typeof row.name === 'string' ? makeSlug(row.name) : '';
+      if (slugKey && !resolvedByKey.has(slugKey)) resolvedByKey.set(slugKey, row.id);
+      if (nameSlugKey && !resolvedByKey.has(nameSlugKey)) resolvedByKey.set(nameSlugKey, row.id);
+    }
+  }
+
+  for (const { name, key: slug } of entries) {
+    if (resolvedByKey.has(slug)) continue;
+    const id = await resolveCatalogIdSafe(
+      () => delegate.findFirst({ where: { OR: [{ slug }, { name: { equals: name, mode: 'insensitive' } }] }, select: { id: true } }),
+      () => delegate.upsert({ where: { slug }, update: {}, create: { name, slug }, select: { id: true } })
+    );
+    resolvedByKey.set(slug, id);
+  }
+
+  return Array.from(new Set(entries.map((e) => resolvedByKey.get(e.key)!).filter(Boolean)));
+}
+
+async function resolveNameCatalogIds(
+  delegate: any,
+  entries: CatalogEntry[]
+): Promise<string[]> {
+  if (entries.length === 0) return [];
+
+  const resolvedByKey = new Map<string, string>();
+  if (typeof delegate.findMany === 'function') {
+    const existingRows = await delegate.findMany({
+      where: {
+        OR: entries.map((e) => ({ name: { equals: e.name, mode: 'insensitive' as const } }))
+      },
+      select: { id: true, name: true }
+    });
+    for (const row of existingRows || []) {
+      const nameKey = typeof row.name === 'string' ? row.name.toLowerCase() : '';
+      if (nameKey && !resolvedByKey.has(nameKey)) resolvedByKey.set(nameKey, row.id);
+    }
+  }
+
+  for (const { name, key } of entries) {
+    if (resolvedByKey.has(key)) continue;
+    const id = await resolveCatalogIdSafe(
+      () => delegate.findFirst({ where: { name: { equals: name, mode: 'insensitive' } }, select: { id: true } }),
+      () => delegate.upsert({ where: { name }, update: {}, create: { name }, select: { id: true } })
+    );
+    resolvedByKey.set(key, id);
+  }
+
+  return Array.from(new Set(entries.map((e) => resolvedByKey.get(e.key)!).filter(Boolean)));
+}
+
+function extractCatalogEntries(profile: MusicianProfile) {
+  return {
+    profEntries: dedupeCatalogEntries(
+      profile.professions && profile.professions.length > 0
+        ? profile.professions
+        : [profile.primaryProfession],
+      makeSlug
+    ),
+    genreEntries: dedupeCatalogEntries(profile.genres, makeSlug),
+    skillEntries: dedupeCatalogEntries(profile.skills, (v) => v.toLowerCase()),
+    langEntries: dedupeCatalogEntries(profile.languages, (v) => v.toLowerCase())
+  };
+}
+
+function buildPortfolioRows(profileId: string, portfolio: PortfolioItem[]) {
+  return portfolio.map((item) => ({
+    id: item.id,
+    profileId,
+    title: item.title,
+    type: item.type,
+    url: item.url,
+    duration: item.duration ?? null,
+    genre: item.genre ?? null,
+    description: item.description ?? null,
+    audioKey: item.audioKey ?? null,
+    lyricsText: item.lyricsText ?? null,
+    meterNotes: item.meterNotes ?? null,
+    productionBpm: item.productionBpm ?? null,
+    productionKey: item.productionKey ?? null,
+    stemsIncluded: item.stemsIncluded ?? null,
+    playsCount: item.playsCount ?? 0,
+    featured: Boolean(item.featured)
+  }));
+}
+
+function buildUserUpsertArgs(user: User, passwordHash = '') {
+  return {
+    where: { id: user.id },
+    update: {
+      email: user.email,
+      fullName: user.fullName,
+      username: user.username,
+      role: user.role,
+      country: user.country,
+      city: user.city,
+      avatarUrl: user.avatarUrl ?? null,
+      isDemoAccount: Boolean(user.isDemoAccount),
+      isVerified: Boolean(user.isVerified),
+      isSuspended: Boolean(user.isSuspended),
+      favoriteGenres: user.favoriteGenres || [],
+      xp: user.xp ?? 0,
+      ...(passwordHash ? { passwordHash } : {})
+    },
+    create: {
+      id: user.id,
+      email: user.email,
+      passwordHash,
+      fullName: user.fullName,
+      username: user.username,
+      role: user.role,
+      country: user.country,
+      city: user.city,
+      avatarUrl: user.avatarUrl ?? null,
+      isDemoAccount: Boolean(user.isDemoAccount),
+      isVerified: Boolean(user.isVerified),
+      isSuspended: Boolean(user.isSuspended),
+      favoriteGenres: user.favoriteGenres || [],
+      xp: user.xp ?? 0,
+      createdAt: user.createdAt ? new Date(user.createdAt) : new Date()
+    }
+  };
+}
+
+function buildProfileUpsertArgs(user: User, profile: MusicianProfile) {
+  const sharedFields = {
+    tagline: profile.tagline ?? null,
+    bio: profile.bio,
+    primaryProfession: profile.primaryProfession,
+    experienceLevel: profile.experienceLevel,
+    yearsOfExperience: profile.yearsOfExperience,
+    availability: profile.availability,
+    remoteAvailable: Boolean(profile.remoteAvailable),
+    isDemoAccount: Boolean(profile.isDemoAccount),
+    isVerified: Boolean(profile.isVerified),
+    coverUrl: profile.coverUrl ?? null,
+    socialSpotify: profile.socialLinks?.spotify ?? null,
+    socialYoutube: profile.socialLinks?.youtube ?? null,
+    socialInstagram: profile.socialLinks?.instagram ?? null,
+    socialSoundcloud: profile.socialLinks?.soundcloud ?? null,
+    seekingProfessions: profile.collaborationPreferences?.seekingProfessions || [],
+    preferredDAW: profile.collaborationPreferences?.preferredDAW ?? null,
+    workingStyle: profile.collaborationPreferences?.workingStyle ?? null,
+    lookingFor: profile.lookingFor ?? null,
+    compensationPreference:
+      profile.compensationPreference ??
+      profile.collaborationPreferences?.compensationPreference ??
+      null,
+    completedCollaborationsCount: profile.completedCollaborationsCount ?? 0,
+    followersCount: profile.followersCount ?? 0,
+    followingCount: profile.followingCount ?? 0,
+    xp: profile.xp ?? 0,
+    rootSa: profile.rootSa ?? null,
+    vocalRange: profile.vocalRange ?? null,
+    audioHookUrl: profile.audioHookUrl ?? null,
+    audioHookDuration: profile.audioHookDuration ?? null,
+    musicalInfluences: profile.musicalInfluences || [],
+    equipmentList: profile.equipmentList || [],
+    achievements: profile.achievements || [],
+    soundDna: (profile.soundDna as any) ?? Prisma.JsonNull,
+    endorsements: (profile.endorsements as any) ?? [],
+    badges: (profile.badges as any) ?? Prisma.JsonNull,
+    publicStems: (profile.publicStems as any) ?? Prisma.JsonNull
+  };
+
+  return {
+    where: { userId: user.id },
+    update: sharedFields,
+    create: {
+      id: profile.id,
+      userId: user.id,
+      ...sharedFields
+    }
+  };
+}
+
 export async function syncProfileJoinTables(
   tx: Prisma.TransactionClient,
   profileId: string,
   profile: MusicianProfile
 ): Promise<void> {
-  const profEntries = dedupeCatalogEntries(
-    profile.professions && profile.professions.length > 0
-      ? profile.professions
-      : [profile.primaryProfession],
-    makeSlug
-  );
-  await tx.profileProfession.deleteMany({ where: { profileId } });
-  for (const { name, key: slug } of profEntries) {
-    const profId = await resolveCatalogIdSafe(
-      () => tx.profession.findFirst({ where: { OR: [{ slug }, { name: { equals: name, mode: 'insensitive' } }] }, select: { id: true } }),
-      () => tx.profession.upsert({ where: { slug }, update: {}, create: { name, slug }, select: { id: true } })
-    );
-    await tx.profileProfession.create({ data: { profileId, professionId: profId } });
+  const { profEntries, genreEntries, skillEntries, langEntries } = extractCatalogEntries(profile);
+  const hasPortfolio = Array.isArray(profile.portfolio);
+
+  const deleteTasks: Array<Promise<unknown>> = [
+    tx.profileProfession.deleteMany({ where: { profileId } }),
+    tx.profileGenre.deleteMany({ where: { profileId } }),
+    tx.profileSkill.deleteMany({ where: { profileId } }),
+    tx.profileLanguage.deleteMany({ where: { profileId } })
+  ];
+  if (hasPortfolio) {
+    deleteTasks.push(tx.portfolioItem.deleteMany({ where: { profileId } }));
   }
 
-  const genreEntries = dedupeCatalogEntries(profile.genres, makeSlug);
-  await tx.profileGenre.deleteMany({ where: { profileId } });
-  for (const { name, key: slug } of genreEntries) {
-    const genreId = await resolveCatalogIdSafe(
-      () => tx.genre.findFirst({ where: { OR: [{ slug }, { name: { equals: name, mode: 'insensitive' } }] }, select: { id: true } }),
-      () => tx.genre.upsert({ where: { slug }, update: {}, create: { name, slug }, select: { id: true } })
-    );
-    await tx.profileGenre.create({ data: { profileId, genreId } });
-  }
+  const [, [profIds, genreIds, skillIds, langIds]] = await Promise.all([
+    Promise.all(deleteTasks),
+    Promise.all([
+      resolveSlugCatalogIds(tx.profession, profEntries),
+      resolveSlugCatalogIds(tx.genre, genreEntries),
+      resolveNameCatalogIds(tx.skill, skillEntries),
+      resolveNameCatalogIds(tx.language, langEntries)
+    ])
+  ]);
 
-  const skillEntries = dedupeCatalogEntries(profile.skills, (v) => v.toLowerCase());
-  await tx.profileSkill.deleteMany({ where: { profileId } });
-  for (const { name } of skillEntries) {
-    const skillId = await resolveCatalogIdSafe(
-      () => tx.skill.findFirst({ where: { name: { equals: name, mode: 'insensitive' } }, select: { id: true } }),
-      () => tx.skill.upsert({ where: { name }, update: {}, create: { name }, select: { id: true } })
-    );
-    await tx.profileSkill.create({ data: { profileId, skillId } });
-  }
+  const portfolioRows = hasPortfolio ? buildPortfolioRows(profileId, profile.portfolio) : [];
 
-  const langEntries = dedupeCatalogEntries(profile.languages, (v) => v.toLowerCase());
-  await tx.profileLanguage.deleteMany({ where: { profileId } });
-  for (const { name } of langEntries) {
-    const languageId = await resolveCatalogIdSafe(
-      () => tx.language.findFirst({ where: { name: { equals: name, mode: 'insensitive' } }, select: { id: true } }),
-      () => tx.language.upsert({ where: { name }, update: {}, create: { name }, select: { id: true } })
-    );
-    await tx.profileLanguage.create({ data: { profileId, languageId } });
-  }
-
-  if (Array.isArray(profile.portfolio)) {
-    await tx.portfolioItem.deleteMany({ where: { profileId } });
-    for (const item of profile.portfolio) {
-      await tx.portfolioItem.create({
-        data: {
-          id: item.id,
-          profileId,
-          title: item.title,
-          type: item.type,
-          url: item.url,
-          duration: item.duration ?? null,
-          genre: item.genre ?? null,
-          description: item.description ?? null,
-          audioKey: item.audioKey ?? null,
-          lyricsText: item.lyricsText ?? null,
-          meterNotes: item.meterNotes ?? null,
-          productionBpm: item.productionBpm ?? null,
-          productionKey: item.productionKey ?? null,
-          stemsIncluded: item.stemsIncluded ?? null,
-          playsCount: item.playsCount ?? 0,
-          featured: Boolean(item.featured)
-        }
-      });
-    }
-  }
+  await Promise.all([
+    insertJoinRows(
+      tx.profileProfession,
+      profIds.map((professionId) => ({ profileId, professionId }))
+    ),
+    insertJoinRows(
+      tx.profileGenre,
+      genreIds.map((genreId) => ({ profileId, genreId }))
+    ),
+    insertJoinRows(
+      tx.profileSkill,
+      skillIds.map((skillId) => ({ profileId, skillId }))
+    ),
+    insertJoinRows(
+      tx.profileLanguage,
+      langIds.map((languageId) => ({ profileId, languageId }))
+    ),
+    insertJoinRows(tx.portfolioItem, portfolioRows)
+  ]);
 }
 
 export interface DirectorySnapshot {
@@ -376,140 +564,80 @@ export class PostgresDirectoryStore {
     passwordHash = '',
     txClient?: Prisma.TransactionClient
   ): Promise<void> {
-    const run = async (tx: Prisma.TransactionClient) => {
-      await tx.user.upsert({
-        where: { id: user.id },
-        update: {
-          email: user.email,
-          fullName: user.fullName,
-          username: user.username,
-          role: user.role,
-          country: user.country,
-          city: user.city,
-          avatarUrl: user.avatarUrl ?? null,
-          isDemoAccount: Boolean(user.isDemoAccount),
-          isVerified: Boolean(user.isVerified),
-          isSuspended: Boolean(user.isSuspended),
-          favoriteGenres: user.favoriteGenres || [],
-          xp: user.xp ?? 0,
-          ...(passwordHash ? { passwordHash } : {})
-        },
-        create: {
-          id: user.id,
-          email: user.email,
-          passwordHash,
-          fullName: user.fullName,
-          username: user.username,
-          role: user.role,
-          country: user.country,
-          city: user.city,
-          avatarUrl: user.avatarUrl ?? null,
-          isDemoAccount: Boolean(user.isDemoAccount),
-          isVerified: Boolean(user.isVerified),
-          isSuspended: Boolean(user.isSuspended),
-          favoriteGenres: user.favoriteGenres || [],
-          xp: user.xp ?? 0,
-          createdAt: user.createdAt ? new Date(user.createdAt) : new Date()
-        }
-      });
-
-      await tx.musicianProfile.upsert({
-        where: { userId: user.id },
-        update: {
-          tagline: profile.tagline ?? null,
-          bio: profile.bio,
-          primaryProfession: profile.primaryProfession,
-          experienceLevel: profile.experienceLevel,
-          yearsOfExperience: profile.yearsOfExperience,
-          availability: profile.availability,
-          remoteAvailable: Boolean(profile.remoteAvailable),
-          isDemoAccount: Boolean(profile.isDemoAccount),
-          isVerified: Boolean(profile.isVerified),
-          coverUrl: profile.coverUrl ?? null,
-          socialSpotify: profile.socialLinks?.spotify ?? null,
-          socialYoutube: profile.socialLinks?.youtube ?? null,
-          socialInstagram: profile.socialLinks?.instagram ?? null,
-          socialSoundcloud: profile.socialLinks?.soundcloud ?? null,
-          seekingProfessions: profile.collaborationPreferences?.seekingProfessions || [],
-          preferredDAW: profile.collaborationPreferences?.preferredDAW ?? null,
-          workingStyle: profile.collaborationPreferences?.workingStyle ?? null,
-          lookingFor: profile.lookingFor ?? null,
-          compensationPreference:
-            profile.compensationPreference ??
-            profile.collaborationPreferences?.compensationPreference ??
-            null,
-          completedCollaborationsCount: profile.completedCollaborationsCount ?? 0,
-          followersCount: profile.followersCount ?? 0,
-          followingCount: profile.followingCount ?? 0,
-          xp: profile.xp ?? 0,
-          rootSa: profile.rootSa ?? null,
-          vocalRange: profile.vocalRange ?? null,
-          audioHookUrl: profile.audioHookUrl ?? null,
-          audioHookDuration: profile.audioHookDuration ?? null,
-          musicalInfluences: profile.musicalInfluences || [],
-          equipmentList: profile.equipmentList || [],
-          achievements: profile.achievements || [],
-          soundDna: (profile.soundDna as any) ?? Prisma.JsonNull,
-          endorsements: (profile.endorsements as any) ?? [],
-          badges: (profile.badges as any) ?? Prisma.JsonNull,
-          publicStems: (profile.publicStems as any) ?? Prisma.JsonNull
-        },
-        create: {
-          id: profile.id,
-          userId: user.id,
-          tagline: profile.tagline ?? null,
-          bio: profile.bio,
-          primaryProfession: profile.primaryProfession,
-          experienceLevel: profile.experienceLevel,
-          yearsOfExperience: profile.yearsOfExperience,
-          availability: profile.availability,
-          remoteAvailable: Boolean(profile.remoteAvailable),
-          isDemoAccount: Boolean(profile.isDemoAccount),
-          isVerified: Boolean(profile.isVerified),
-          coverUrl: profile.coverUrl ?? null,
-          socialSpotify: profile.socialLinks?.spotify ?? null,
-          socialYoutube: profile.socialLinks?.youtube ?? null,
-          socialInstagram: profile.socialLinks?.instagram ?? null,
-          socialSoundcloud: profile.socialLinks?.soundcloud ?? null,
-          seekingProfessions: profile.collaborationPreferences?.seekingProfessions || [],
-          preferredDAW: profile.collaborationPreferences?.preferredDAW ?? null,
-          workingStyle: profile.collaborationPreferences?.workingStyle ?? null,
-          lookingFor: profile.lookingFor ?? null,
-          compensationPreference:
-            profile.compensationPreference ??
-            profile.collaborationPreferences?.compensationPreference ??
-            null,
-          completedCollaborationsCount: profile.completedCollaborationsCount ?? 0,
-          followersCount: profile.followersCount ?? 0,
-          followingCount: profile.followingCount ?? 0,
-          xp: profile.xp ?? 0,
-          rootSa: profile.rootSa ?? null,
-          vocalRange: profile.vocalRange ?? null,
-          audioHookUrl: profile.audioHookUrl ?? null,
-          audioHookDuration: profile.audioHookDuration ?? null,
-          musicalInfluences: profile.musicalInfluences || [],
-          equipmentList: profile.equipmentList || [],
-          achievements: profile.achievements || [],
-          soundDna: (profile.soundDna as any) ?? Prisma.JsonNull,
-          endorsements: (profile.endorsements as any) ?? [],
-          badges: (profile.badges as any) ?? Prisma.JsonNull,
-          publicStems: (profile.publicStems as any) ?? Prisma.JsonNull
-        }
-      });
-
-      const savedProfile = await tx.musicianProfile.findUniqueOrThrow({
-        where: { userId: user.id },
+    if (txClient) {
+      await txClient.user.upsert(buildUserUpsertArgs(user, passwordHash));
+      const savedProfile = await txClient.musicianProfile.upsert({
+        ...buildProfileUpsertArgs(user, profile),
         select: { id: true }
       });
-
-      await syncProfileJoinTables(tx, savedProfile.id, profile);
-    };
-
-    if (txClient) {
-      await run(txClient);
-    } else {
-      await prisma.$transaction(run);
+      await syncProfileJoinTables(txClient, savedProfile.id, profile);
+      return;
     }
+
+    // Resolve shared catalog IDs and target profile ID outside any transaction,
+    // then commit all user/profile/join writes in a single non-interactive batch $transaction([...]).
+    // This avoids interactive transaction ID timeouts/disconnects over pooled serverless DB connections.
+    const { profEntries, genreEntries, skillEntries, langEntries } = extractCatalogEntries(profile);
+    const [existingProfile, profIds, genreIds, skillIds, langIds] = await Promise.all([
+      prisma.musicianProfile.findUnique({ where: { userId: user.id }, select: { id: true } }),
+      resolveSlugCatalogIds(prisma.profession, profEntries),
+      resolveSlugCatalogIds(prisma.genre, genreEntries),
+      resolveNameCatalogIds(prisma.skill, skillEntries),
+      resolveNameCatalogIds(prisma.language, langEntries)
+    ]);
+
+    const targetProfileId = existingProfile?.id || profile.id;
+    const ops: Prisma.PrismaPromise<any>[] = [
+      prisma.user.upsert(buildUserUpsertArgs(user, passwordHash)),
+      prisma.musicianProfile.upsert(buildProfileUpsertArgs(user, profile)),
+      prisma.profileProfession.deleteMany({ where: { profileId: targetProfileId } }),
+      prisma.profileGenre.deleteMany({ where: { profileId: targetProfileId } }),
+      prisma.profileSkill.deleteMany({ where: { profileId: targetProfileId } }),
+      prisma.profileLanguage.deleteMany({ where: { profileId: targetProfileId } })
+    ];
+
+    if (profIds.length > 0) {
+      ops.push(
+        prisma.profileProfession.createMany({
+          data: profIds.map((professionId) => ({ profileId: targetProfileId, professionId })),
+          skipDuplicates: true
+        })
+      );
+    }
+    if (genreIds.length > 0) {
+      ops.push(
+        prisma.profileGenre.createMany({
+          data: genreIds.map((genreId) => ({ profileId: targetProfileId, genreId })),
+          skipDuplicates: true
+        })
+      );
+    }
+    if (skillIds.length > 0) {
+      ops.push(
+        prisma.profileSkill.createMany({
+          data: skillIds.map((skillId) => ({ profileId: targetProfileId, skillId })),
+          skipDuplicates: true
+        })
+      );
+    }
+    if (langIds.length > 0) {
+      ops.push(
+        prisma.profileLanguage.createMany({
+          data: langIds.map((languageId) => ({ profileId: targetProfileId, languageId })),
+          skipDuplicates: true
+        })
+      );
+    }
+
+    if (Array.isArray(profile.portfolio)) {
+      ops.push(prisma.portfolioItem.deleteMany({ where: { profileId: targetProfileId } }));
+      const portfolioRows = buildPortfolioRows(targetProfileId, profile.portfolio);
+      if (portfolioRows.length > 0) {
+        ops.push(prisma.portfolioItem.createMany({ data: portfolioRows, skipDuplicates: true }));
+      }
+    }
+
+    await prisma.$transaction(ops);
   }
 
   public static async deleteUser(userId: string): Promise<void> {
@@ -530,31 +658,27 @@ export class PostgresDirectoryStore {
     targetFollowersCount: number,
     followerFollowingCount: number
   ): Promise<void> {
-    await prisma.$transaction(async (tx) => {
-      if (isFollowing) {
-        await tx.follow.upsert({
-          where: {
-            followerId_followingId: { followerId, followingId: targetUserId }
-          },
-          update: {},
-          create: { followerId, followingId: targetUserId }
-        });
-      } else {
-        await tx.follow.deleteMany({
-          where: { followerId, followingId: targetUserId }
-        });
-      }
-
-      await tx.musicianProfile.updateMany({
+    await prisma.$transaction([
+      isFollowing
+        ? prisma.follow.upsert({
+            where: {
+              followerId_followingId: { followerId, followingId: targetUserId }
+            },
+            update: {},
+            create: { followerId, followingId: targetUserId }
+          })
+        : prisma.follow.deleteMany({
+            where: { followerId, followingId: targetUserId }
+          }),
+      prisma.musicianProfile.updateMany({
         where: { userId: targetUserId },
         data: { followersCount: targetFollowersCount }
-      });
-
-      await tx.musicianProfile.updateMany({
+      }),
+      prisma.musicianProfile.updateMany({
         where: { userId: followerId },
         data: { followingCount: followerFollowingCount }
-      });
-    });
+      })
+    ]);
   }
 
   public static async syncFavourite(
@@ -664,7 +788,7 @@ export class PostgresDirectoryStore {
       });
 
       return mapPrismaCollabRequest(fresh);
-    });
+    }, INTERACTIVE_TX_OPTIONS);
   }
 
   public static async updateCollabRoomFields(req: CollaborationRequest): Promise<void> {
